@@ -40,7 +40,3 @@ The first run compiles the Rust side, so it takes a few minutes.
 ## Canvas
 
 The lesson board uses **[Quickdraw](https://github.com/quickdrawjs/quickdraw)**, an open-source infinite-canvas whiteboard SDK. The board sits on the right side of the screen.
-
-## Design
-
-[Shuchu on Figma](https://www.figma.com/design/dEYsdpYnZbmcKp1AtCgZpN/Shuchu?node-id=0-1)
