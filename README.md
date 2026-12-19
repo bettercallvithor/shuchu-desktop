@@ -13,6 +13,30 @@ Shuchu is a desktop app built with:
 - **[Tauri](https://tauri.app/)** as the desktop shell
 - **[React](https://react.dev/)** with **TypeScript** for the interface
 
+## Getting started
+
+### Prerequisites
+
+- [Rust](https://www.rust-lang.org/tools/install)
+- [Bun](https://bun.sh/)
+- Tauri's system libraries. On Ubuntu (including WSL), install them once:
+
+  ```bash
+  sudo apt update
+  sudo apt install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+  ```
+
+  For other systems, see [Tauri's prerequisites](https://tauri.app/start/prerequisites/).
+
+### Run the app
+
+```bash
+bun install
+bun run tauri dev
+```
+
+The first run compiles the Rust side, so it takes a few minutes.
+
 ## Canvas
 
 The lesson board uses **[Quickdraw](https://github.com/quickdrawjs/quickdraw)**, an open-source infinite-canvas whiteboard SDK. The board sits on the right side of the screen.
