@@ -24,6 +24,10 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# OpenSpec (track only the project config)
+openspec/*
+!openspec/config.yaml
+
 # Test coverage
 coverage/
 
