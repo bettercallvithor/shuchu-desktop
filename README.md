@@ -36,7 +36,3 @@ bun run tauri dev
 ```
 
 The first run compiles the Rust side, so it takes a few minutes.
-
-## Canvas
-
-The lesson board uses **[Quickdraw](https://github.com/quickdrawjs/quickdraw)**, an open-source infinite-canvas whiteboard SDK. The board sits on the right side of the screen.
