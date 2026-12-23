@@ -1,32 +1,51 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  ## Product
+  Shuchu (集中, "concentration") is a free, open-source desktop study app. Users organize courses, folders and lessons, take notes on a board for each lesson, and stamp the lesson when they have studied it.
+  The goal is calm focus and visible proof of the work: each studied lesson earns a seal with its date and adds ink to the course's circle, until the circle closes.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  ## Terms
+  Use these words the same way in artifacts, code and interface text.
+  A vault is the folder the user chose for their studies. A course holds folders and lessons, and has a pigment, which is its color. A lesson has one lesson board, the canvas for its notes.
+  A seal is a mark earned by studying: 済 for a lesson, 了 for a finished folder and 完 for a finished course. The circle shows how much of a course is studied, counting lessons and not folders.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  ## Principles
+  Everything works offline, with no account and no cloud.
+  The user owns their files: a vault is a normal folder, with one subfolder per course and one file per lesson, that they can back up, sync or open in any file manager.
+  Seals and progress are worked out from each lesson's studied date and its place in the course, never stored separately.
+  A seal stays until the user removes it. Never add points, streaks, countdowns or anything that expires.
+  What isn't studied yet is shown quietly, with faint dotted lines and grey text, never as a warning.
+  When the system's Reduce Motion setting is on, seals and circles appear in place, without animation.
+
+  ## Sources
+  Requirements are in the GitHub issues of bettercallvithor/shuchu-desktop, and their designs are in the Penpot frames they link to. Follow both, and take visual values from Penpot instead of inventing them.
+  Every UI change needs a design in Penpot. When an issue has no design, check whether it changes the UI: if it does, ask the user for the design before planning that part, and if it doesn't, continue without one.
+  When an issue says something is still to be decided, ask the user instead of choosing for them.
+
+rules:
+  specs:
+    - People don't read long specs, and a spec nobody reads is useless. Keep it short enough to read in full in a few minutes, in plain words, with only the intent and the behavior that must be true when the change is done. If it can't stay that short, the change is too big, so suggest splitting it.
+    - Specify only the slice this change delivers, which is what the user does, what they get, and what must not change. Give each behavior its own requirement, in one or two short sentences.
+    - Treat scenarios as the acceptance checks for that slice. Write only the ones that must pass for the change to be done, with each WHEN and THEN in one short line.
+    - Don't try to make the spec precise enough to generate the code. Leave out architecture, data structures and descriptions of the app, and link to the Penpot frame for anything visual.
+    - Treat the spec as a starting hypothesis that will be wrong somewhere. Ask the user about what is uncertain instead of filling the gap with detail.
+    - These rules are for new text. When modifying an existing requirement, copy its current text whole before editing it.
+  design:
+    - The design records the technical decisions that are not obvious. A decision is not obvious when there is more than one reasonable option and the choice affects how the app behaves, how files are saved, or something hard to undo. When there are none, write one line saying so.
+    - To find them, check how the parts fit together, how data is saved and validated, how the React and Rust sides talk and handle errors, and any new dependency or assumption.
+    - The user makes every one of these decisions. Present the options with a recommendation, and list the ones still without an answer under "Open Questions".
+    - For each decision, say what was chosen, why and what was rejected, in a few short lines. Don't repeat what the issue's description already says; point to its requirement if needed. Add a diagram or another section only when it explains something the decisions can't.
+    - Don't list file changes, which belong in the tasks, or describe screens, which belong in Penpot.
+  tasks:
+    - Under each task's checkbox line, use nested plain bullets to give a short description of the change, then a "Files" list of every file the task changes, with a "Do" list under each file saying what to change in it.
+    - After each task's description, add a "Model" bullet naming the model that should implement it. Use Haiku for very small and easy tasks, Sonnet for ordinary tasks, and Opus for complex tasks.
+
+operations:
+  apply:
+    guidance:
+      - Before the first task, check the design. If "Open Questions" has anything in it, or a decision that is not obvious is missing, don't start and ask the user to decide. If a new one comes up during a task, stop that task, ask the user and record the answer in the design before continuing.
+      - Implement every task with its own sub-agent, running on the model named in the task. The main agent never implements a task itself, not even a small one or a fix; it only gives each sub-agent its task, checks the result and runs the gates.
+      - After each task, run the gates, which are the build and then the tests, for both the React and Rust sides. Run only the new tests and the ones that cover the code the task changed, not the whole suite. DO NOT PROCEED IF A GATE FAILS. Stop and tell the user what is failing and why, without fixing anything. Only if the user asks for a fix, send it to a sub-agent, then run both gates again.
+      - When both gates pass, mark the task as done, show the user the results and ask if you can proceed. Commit the task and start the next one only after the user says yes.
+      - Work on a branch for the change, never on main. When all tasks are done and committed, squash them into one commit, push it and open the pull request.
