@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import styles from "@/features/launch/components/VaultCard/VaultCard.module.css";
 
 type Props = {
   variant: "primary" | "secondary";
   icon: string;
-  title: string;
-  description: string;
+  title: ReactNode;
+  description: ReactNode;
   onClick?: () => void;
 };
 

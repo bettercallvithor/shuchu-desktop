@@ -20,6 +20,13 @@
   width: 960px;
   min-height: 556px;
   padding: 40px 48px 0;
+  /* Lines only break at each <br>, as in Penpot. Text drawn a little wider would
+     otherwise take one more line and make the page scroll. */
+  white-space: nowrap;
+}
+
+.largeOnly {
+  display: none;
 }
 
 .brand {
@@ -59,7 +66,6 @@
 }
 
 .intro {
-  width: 493px;
   padding-top: 20.4px;
   font-size: 16px;
   line-height: 1.6;
@@ -144,7 +150,6 @@
 }
 
 .proof {
-  width: 320px;
   padding-top: 16.8px;
   color: var(--color-text-soft);
   font-size: 14px;
@@ -170,6 +175,14 @@
     padding: 48.5px 110px 0 80px;
   }
 
+  .smallOnly {
+    display: none;
+  }
+
+  .largeOnly {
+    display: inline;
+  }
+
   .brand {
     gap: 18px;
   }
@@ -187,7 +200,6 @@
   }
 
   .intro {
-    width: 616px;
     padding-top: 29.5px;
     font-size: 20px;
     line-height: 1.7;
@@ -234,7 +246,6 @@
   }
 
   .proof {
-    width: 347px;
     padding-top: 27.7px;
     font-size: 15px;
     line-height: 1.7;
