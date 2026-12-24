@@ -1,0 +1,20 @@
+:root {
+  --color-page: #f4f0e6;
+  --color-line: #c9c1af;
+  --color-ink: #1b1a17;
+  --color-text: #2b2925;
+  --color-text-soft: #4a463f;
+  --color-text-faint: #5e594f;
+
+  --font-text: "Zen Kaku Gothic New", sans-serif;
+  --font-title: "Shippori Mincho", serif;
+
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-text);
+}

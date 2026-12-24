@@ -1,0 +1,119 @@
+.primary {
+  --card-background: #1b1a17;
+  --card-hover: #3a3731;
+  --card-pressed: #2b2925;
+  --card-text: #f4f0e6;
+  --card-text-soft: #d9d3c5;
+  --card-arrow: #c8372d;
+  --card-shadow:
+    0 1px 0 #000000,
+    0 14px 30px -12px rgb(27 26 23 / 55%),
+    0 4px 0 -1px #3a3731;
+}
+
+.secondary {
+  --card-background: #fbf8f1;
+  --card-hover: #ffffff;
+  --card-pressed: #f4f0e6;
+  --card-text: var(--color-ink);
+  --card-text-soft: var(--color-text-soft);
+  --card-arrow: var(--color-ink);
+  --card-shadow:
+    0 4px 0 -1px #c9c1af,
+    0 12px 24px -16px rgb(27 26 23 / 45%);
+}
+
+.card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 244px;
+  min-height: 152px;
+  padding: 20px;
+  border: none;
+  border-radius: 6px;
+  background: var(--card-background);
+  box-shadow: var(--card-shadow);
+  color: var(--card-text);
+  font-family: var(--font-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.card:hover {
+  background: var(--card-hover);
+}
+
+.card:active {
+  background: var(--card-pressed);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 5px;
+}
+
+.secondary {
+  /* The border takes 1px of the padding. */
+  padding: 19px;
+  border: 1px solid var(--color-ink);
+}
+
+.arrow {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  color: var(--card-arrow);
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.secondary .arrow {
+  top: 19px;
+  right: 19px;
+}
+
+.title {
+  margin-top: 13px;
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.description {
+  margin-top: 7.4px;
+  color: var(--card-text-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (min-width: 1280px) and (min-height: 800px) {
+  .card {
+    width: 290px;
+    min-height: 228px;
+    padding: 26px 18px 26px 26px;
+  }
+
+  .arrow,
+  .secondary .arrow {
+    top: 24px;
+    right: 21px;
+  }
+
+  .title {
+    margin-top: 18px;
+    font-size: 25px;
+    line-height: 1.4;
+  }
+
+  /* The width makes the text wrap at the same words as in Penpot. */
+  .description {
+    width: 240px;
+    margin-top: 11px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+}

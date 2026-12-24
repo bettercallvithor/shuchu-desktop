@@ -6,11 +6,12 @@ These rules apply to every document in `docs/`.
 
 - Explain the feature and what is expected of it: what it is, why it exists, how it works for the user, and what must be true when it works. Someone who doesn't know the feature should understand it from the document alone.
 - Use plain words and short sentences. Give each requirement its own bullet or step.
-- Use the terms in [CONCEPT.md](../../CONCEPT.md), always with the same meaning.
+- Use the terms in [CONCEPT.md](/CONCEPT.md), always with the same meaning.
 - Say what the user does and what they get. Leave out code, architecture and data structures.
 - Write only about what exists in the app, or what the same change adds to it. Check the code before naming a feature, library or file. Leave out what is planned, what is missing and what the app used to do.
 - Write in the present tense.
 - Say each thing once. If another document already covers it, link to it.
+- Link to files in this repository with a path from its root, such as `/CONCEPT.md`, even in the same folder. Never use `../`.
 - When behavior changes, rewrite the text that describes it. Don't add notes about the change.
 
 ## Designs
