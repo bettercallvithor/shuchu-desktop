@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
+import { FolderInput, FolderPlus, Info } from "lucide-react";
 import emptySlot from "@/assets/launch/empty-slot.svg";
-import iconCreate from "@/assets/launch/icon-create.svg";
-import iconInfo from "@/assets/launch/icon-info.svg";
-import iconOpen from "@/assets/launch/icon-open.svg";
 import logo from "@/assets/launch/logo.svg";
 import seal from "@/assets/launch/seal.png";
 import Circle from "@/features/launch/components/Circle/Circle";
@@ -63,20 +61,20 @@ function FirstLaunchPage({ tryOpenVault, onVaultOpened }: Props) {
           <div className={styles.cards}>
             <VaultCard
               variant="primary"
-              icon={iconCreate}
+              icon={FolderPlus}
               title="Create a new vault"
               description="Choose an empty folder and Shuchu sets it up for you."
             />
             <VaultCard
               variant="secondary"
-              icon={iconOpen}
+              icon={FolderInput}
               title="Open an existing vault"
               description="Choose a folder you already use with Shuchu."
               onClick={handleOpen}
             />
           </div>
           <div className={styles.note}>
-            <img src={iconInfo} alt="" />
+            <Info size={20} strokeWidth={1.6} nonScalingStroke />
             <p>
               A vault is a normal folder: one subfolder per course, one file per lesson. Back it up,
               sync it or open it in any file manager.

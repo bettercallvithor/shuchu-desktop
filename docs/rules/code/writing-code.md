@@ -34,6 +34,12 @@ These rules apply to the code of every feature. For where code goes, see [Code s
 - Define interaction states, such as hover, focus and pressed, in code. Penpot only shows components at rest.
 - In interaction states, use colors already used in the Penpot file.
 
+### Icons
+
+- Take icons from `lucide-react` instead of drawing them.
+- Give each icon the box, line thickness and color from Penpot.
+- Use `nonScalingStroke`, so the line thickness stays the same at every size.
+
 ## Rust
 
 ### Documentation
