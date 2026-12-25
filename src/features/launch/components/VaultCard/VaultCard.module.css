@@ -63,15 +63,13 @@
 
 .arrow {
   position: absolute;
-  top: 20px;
+  top: 22px;
   right: 20px;
   color: var(--card-arrow);
-  font-size: 20px;
-  line-height: 1.2;
 }
 
 .secondary .arrow {
-  top: 19px;
+  top: 21px;
   right: 19px;
 }
 
@@ -99,7 +97,7 @@
 
   .arrow,
   .secondary .arrow {
-    top: 24px;
+    top: 26px;
     right: 21px;
   }
 
