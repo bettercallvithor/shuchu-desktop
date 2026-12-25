@@ -35,6 +35,7 @@ Read each document when the table says, and follow it.
 | [docs/rules/code/code-structure.md](docs/rules/code/code-structure.md) | Before writing or changing code, to know where it goes and what each layer may use |
 | [docs/rules/code/writing-code.md](docs/rules/code/writing-code.md) | Before writing or changing code, to know how to write it |
 | [docs/rules/code/writing-tests.md](docs/rules/code/writing-tests.md) | Before writing or changing a test |
+| [docs/rules/designing-in-penpot.md](docs/rules/designing-in-penpot.md) | Before creating or changing anything in the Penpot file |
 | [docs/rules/writing-docs.md](docs/rules/writing-docs.md) | Before writing or changing any document in `docs/` |
 | `docs/<feature-name>/requirements.md` | Before working on that feature. It has all its requirements |
 | `docs/<feature-name>/<name>.md` | For other documents that are only for that feature |
