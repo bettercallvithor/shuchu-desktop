@@ -1,12 +1,34 @@
-import { defineConfig } from "vite";
+import type { Plugin } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
 
+// The font packages list each file as .woff2 and again as the older .woff, which
+// no Tauri web view needs, so dropping it halves the size of the fonts in the app.
+function dropWoff(): Plugin {
+  return {
+    name: "drop-woff",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/\/@fontsource\/.+\.css/.test(id)) return;
+      const result = code.replace(/, url\([^)]+\.woff\) format\('woff'\)/g, "");
+      if (/\.woff\b/.test(result)) this.error(`Could not remove .woff from ${id}`);
+      return { code: result, map: null };
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(() => ({
-  plugins: [react()],
+  plugins: [dropWoff(), react()],
+  // Reads the `@/` path from tsconfig.json.
+  resolve: { tsconfigPaths: true },
+  test: {
+    environment: "jsdom",
+    setupFiles: "./src/test-setup.ts",
+  },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //

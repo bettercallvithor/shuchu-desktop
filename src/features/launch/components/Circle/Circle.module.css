@@ -1,0 +1,39 @@
+.artwork {
+  /* The dotted circle has a color of its own. */
+  --circle-dots: #b9b09c;
+  /* The ink shows where the mask's arc is white. */
+  --circle-mask: #ffffff;
+}
+
+.dots {
+  stroke: var(--circle-dots);
+}
+
+/* The ink is the ink color, and its light streaks are the page showing through. */
+.ink {
+  stroke: var(--color-ink);
+}
+
+.streaks {
+  stroke: var(--color-page);
+}
+
+/* The mask's arc. */
+.reveal {
+  stroke: var(--circle-mask);
+  /* The arc's length, so moving the dash by this much hides all of it. */
+  stroke-dasharray: 621;
+}
+
+/* Without the animation, the whole circle is there. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: draw 2s ease-in-out;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 621;
+  }
+}

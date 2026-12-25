@@ -13,7 +13,9 @@ From the repository root:
 ```bash
 bun install          # also needed in every new git worktree
 bun run tauri dev    # run the desktop app
-bun run build        # type-check and build the frontend
+bun run lint         # check the colors and the imports
+bun run build        # lint, type-check and build the frontend
+bun run test         # run the frontend tests
 ```
 
 From `src-tauri/`:
@@ -24,27 +26,26 @@ cargo clippy --locked --all-targets
 cargo fmt --check
 ```
 
-## Docs structure
+## Docs
 
-```
-docs/
-├── <name>.md              # global: applies to every feature
-├── rules/                 # how to write the documents
-│   └── writing-docs.md
-└── <feature-name>/
-    ├── requirements.md    # all the requirements of this feature
-    └── <name>.md          # only for this feature
-```
+Read each document when the table says, and follow it.
 
-- Read the global files before working on any feature.
-- Read [docs/rules/writing-docs.md](docs/rules/writing-docs.md) before writing or changing any document in `docs/`, and follow it.
+| Document | When to use it |
+| --- | --- |
+| [docs/rules/code/code-structure.md](docs/rules/code/code-structure.md) | Before writing or changing code, to know where it goes and what each layer may use |
+| [docs/rules/code/writing-code.md](docs/rules/code/writing-code.md) | Before writing or changing code, to know how to write it |
+| [docs/rules/code/writing-tests.md](docs/rules/code/writing-tests.md) | Before writing or changing a test |
+| [docs/rules/writing-docs.md](docs/rules/writing-docs.md) | Before writing or changing any document in `docs/` |
+| `docs/<feature-name>/requirements.md` | Before working on that feature. It has all its requirements |
+| `docs/<feature-name>/<name>.md` | For other documents that are only for that feature |
+| `docs/<name>.md` | For global documents, which apply to every feature. Read them before working on any feature |
 
 ## Requirements and designs
 
 - When developing, create the feature's requirements file, or update it if it exists, in the same change as the code. Add a new requirement to the file of the feature it belongs to, not to a file of its own.
 - If something applies to every feature, put it in a global file instead of repeating it in each folder.
 - GitHub issues only track the work. If an issue has requirements that aren't in the feature's requirements file yet, add them there first. From then on, the file is the source of truth.
-- Every UI change needs a design in Penpot. Take visual values from it instead of inventing them. When a UI change has no design, ask the user for it before planning that part.
+- Every UI change needs a design in Penpot, **except interaction states**. Take visual values from it instead of inventing them. When a UI change has no design, ask the user for it before planning that part.
 - When something is still to be decided, ask the user instead of choosing for them, and record the answer in the feature's requirements file.
 
 ## Git
