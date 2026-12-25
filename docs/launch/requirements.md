@@ -5,7 +5,6 @@ What the user sees when they start Shuchu. The first launch page introduces the 
 ## Expectations
 
 - Shuchu always starts on the first launch page.
-- The page appears complete, with its fonts and images from the first moment.
 - The page looks the same without an internet connection, including its fonts.
 - The whole page is visible without scrolling at any window size the app allows.
 - The page uses the larger design when the window is at least 1280 wide and 800 tall, and the smaller one otherwise.

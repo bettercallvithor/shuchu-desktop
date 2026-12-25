@@ -57,45 +57,28 @@ function FirstLaunchPage({ tryOpenVault, onVaultOpened }: Props) {
             <span lang="ja">集中</span> · SHOO-CHOO · CONCENTRATION
           </p>
           <p className={styles.intro}>
-            Choose a folder for your studies. Shuchu keeps your courses and <br />
-            lesson boards there as plain files. No account, no cloud, works offline.
+            Choose a folder for your studies. Shuchu keeps your courses and lesson boards there as
+            plain files. No account, no cloud, works offline.
           </p>
           <div className={styles.cards}>
             <VaultCard
               variant="primary"
               icon={iconCreate}
               title="Create a new vault"
-              description={
-                <>
-                  Choose an empty folder and <br className={styles.smallOnly} />
-                  Shuchu <br className={styles.largeOnly} />
-                  sets it up for you.
-                </>
-              }
+              description="Choose an empty folder and Shuchu sets it up for you."
             />
             <VaultCard
               variant="secondary"
               icon={iconOpen}
-              title={
-                <>
-                  Open an existing <br className={styles.largeOnly} />
-                  vault
-                </>
-              }
-              description={
-                <>
-                  Choose a folder you already use <br />
-                  with Shuchu.
-                </>
-              }
+              title="Open an existing vault"
+              description="Choose a folder you already use with Shuchu."
               onClick={handleOpen}
             />
           </div>
           <div className={styles.note}>
             <img src={iconInfo} alt="" />
             <p>
-              A vault is a normal folder: one subfolder per course, one file per lesson. Back it up,{" "}
-              <br />
+              A vault is a normal folder: one subfolder per course, one file per lesson. Back it up,
               sync it or open it in any file manager.
             </p>
           </div>
@@ -114,8 +97,8 @@ function FirstLaunchPage({ tryOpenVault, onVaultOpened }: Props) {
             <img src={emptySlot} alt="" />
           </div>
           <p className={styles.proof}>
-            Each lesson you study gets a seal and a date. Over <br />
-            time your vault fills with proof of the work.
+            Each lesson you study gets a seal and a date. Over time your vault fills with proof of
+            the work.
           </p>
         </div>
       </main>

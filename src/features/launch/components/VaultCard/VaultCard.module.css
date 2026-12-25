@@ -109,7 +109,9 @@
     line-height: 1.4;
   }
 
+  /* The width makes the text wrap at the same words as in Penpot. */
   .description {
+    width: 240px;
     margin-top: 11px;
     font-size: 15px;
     line-height: 1.6;
