@@ -19,8 +19,11 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .manage(vault::OpenedVault::default())
-        .invoke_handler(tauri::generate_handler![vault::try_open_vault])
+        .manage(vault::CurrentVaultContext::default())
+        .invoke_handler(tauri::generate_handler![
+            vault::list_vaults,
+            vault::try_open_vault
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

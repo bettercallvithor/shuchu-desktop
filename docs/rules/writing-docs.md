@@ -9,6 +9,7 @@ These rules apply to every document in `docs/`.
 - Use the terms in [CONCEPT.md](/CONCEPT.md), always with the same meaning.
 - Say what the user does and what they get. Leave out code, architecture and data structures.
 - Write only about what exists in the app, or what the same change adds to it. Check the code before naming a feature, library or file. Leave out what is planned, what is missing and what the app used to do.
+- In examples, use a placeholder, such as `<Component>`, instead of a name from the code. A real name goes out of date when the code changes.
 - Write in the present tense.
 - Say each thing once. If another document already covers it, link to it.
 - Link to files in this repository with a path from its root, such as `/CONCEPT.md`, even in the same folder. Never use `../`.
@@ -17,6 +18,7 @@ These rules apply to every document in `docs/`.
 ## Designs
 
 - Link to the Penpot frame of each page or state, using the frame's name as the link text.
+- Say only what the Penpot frames can't show, such as what a button does, what changes after an action and where the data comes from. Don't list what is on the page.
 - Leave colors, sizes and spacing to Penpot.
 
 ## Requirements files

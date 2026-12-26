@@ -1,0 +1,47 @@
+.textField {
+  --text-field-background: #fbf8f1;
+  --text-field-placeholder: #7a7468;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  /* The border takes 1px of the padding. */
+  padding: 0 11px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--text-field-background);
+  color: var(--color-text-faint);
+  cursor: text;
+}
+
+.textField svg {
+  flex-shrink: 0;
+}
+
+.textField input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-size: 14px;
+}
+
+.textField input::placeholder {
+  color: var(--text-field-placeholder);
+}
+
+.textField:hover {
+  border-color: var(--color-ink);
+}
+
+/* Covers the border, because a field shows its focus after every click. */
+.textField:focus-within {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
