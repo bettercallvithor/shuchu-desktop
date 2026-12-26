@@ -1,0 +1,224 @@
+.vaultList {
+  --list-background: #fbf8f1;
+  --list-border: #d6cdba;
+  --row-line: #eae3d5;
+  --last-opened-text-soft: #d9d3c5;
+  --last-opened-shadow: 0 14px 28px -14px rgb(27 26 23 / 60%);
+  --open-hover: #fbf8f1;
+  --open-pressed: #eae3d5;
+  --open-arrow: #c8372d;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 422px;
+  line-height: 1.2;
+}
+
+.header {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 1fr 260px;
+  align-items: center;
+  height: 40px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.title span {
+  color: var(--color-text-faint);
+}
+
+.lastOpened {
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 20px;
+  height: 86px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: var(--color-ink);
+  box-shadow: var(--last-opened-shadow);
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.nameAndBadge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pathAndDate {
+  display: flex;
+  color: var(--last-opened-text-soft);
+  font-size: 13px;
+}
+
+/* Only the name and the path are cut, so what is next to them always fits. The
+   padding keeps the bottom of letters such as "g", and the margin takes its space
+   back. */
+.name,
+.path {
+  margin-block: -5px;
+  padding-block: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  flex-shrink: 0;
+  white-space: pre;
+}
+
+.lastOpened .name {
+  color: var(--color-page);
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.open {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 5px;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.open:hover {
+  background: var(--open-hover);
+}
+
+.open:active {
+  background: var(--open-pressed);
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--color-page);
+  outline-offset: 5px;
+}
+
+.open svg {
+  color: var(--open-arrow);
+}
+
+/* Always keeps the space of the scrollbar, so the rows have the same width with
+   and without it. */
+.otherVaults {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--list-border);
+  border-radius: 8px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  background: var(--list-background);
+  list-style: none;
+}
+
+.otherVaults::-webkit-scrollbar {
+  width: 10px;
+}
+
+.otherVaults::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: var(--color-line) padding-box;
+}
+
+.row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  /* Makes the row 55px tall, with its text and its line. */
+  padding: 18px 16px;
+  border: none;
+  border-bottom: 1px solid var(--row-line);
+  background: none;
+  font-family: var(--font-text);
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The first and the last row also fill the 4px between them and the box, so their
+   hover reaches its edge. The radius is the one inside the box's border. */
+.otherVaults li:first-child .row {
+  padding-top: 22px;
+  border-top-left-radius: 7px;
+}
+
+.otherVaults li:last-child .row {
+  padding-bottom: 22px;
+  border-bottom-color: transparent;
+  border-bottom-left-radius: 7px;
+}
+
+/* The shadow fills the space of the scrollbar when there is none. */
+.row:hover {
+  background: var(--color-page);
+  box-shadow: 10px 0 0 var(--color-page);
+}
+
+.row:active {
+  background: var(--row-line);
+  box-shadow: 10px 0 0 var(--row-line);
+}
+
+/* Inside the row, so the edge of the list doesn't cut it. */
+.row:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+
+/* A long name leaves space for the path. */
+.row .name {
+  flex-shrink: 0;
+  max-width: 60%;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.row .path {
+  flex: 1;
+  margin-inline: 10px 16px;
+  color: var(--color-text-faint);
+  font-size: 12.5px;
+}
+
+.row .date {
+  color: var(--color-text-soft);
+  font-size: 13px;
+}
+
+@media (min-width: 1280px) and (min-height: 800px) {
+  .vaultList {
+    max-height: 484px;
+  }
+}

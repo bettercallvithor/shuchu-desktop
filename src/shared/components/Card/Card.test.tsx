@@ -2,11 +2,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FolderPlus } from "lucide-react";
 import { expect, test, vi } from "vitest";
-import VaultCard from "@/features/launch/components/VaultCard/VaultCard";
+import Card from "@/shared/components/Card/Card";
 
 function renderCard(onClick?: () => void) {
   render(
-    <VaultCard
+    <Card
       variant="primary"
       icon={FolderPlus}
       title="A title"

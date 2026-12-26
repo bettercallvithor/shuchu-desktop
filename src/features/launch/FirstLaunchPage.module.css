@@ -22,42 +22,6 @@
   padding: 40px 48px 0;
 }
 
-.brand {
-  display: flex;
-  gap: 16.25px;
-}
-
-.logo {
-  margin: 0;
-  line-height: 0;
-}
-
-.logo img {
-  height: 108px;
-}
-
-.badge {
-  box-sizing: border-box;
-  height: 27px;
-  margin-top: 20px;
-  padding: 5px 11px;
-  border: 1px solid var(--color-ink);
-  border-radius: 13.5px;
-  color: var(--color-ink);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  line-height: 1.2;
-}
-
-.tagline {
-  padding-top: 14px;
-  color: var(--color-text-faint);
-  font-size: 13px;
-  letter-spacing: 3px;
-  line-height: 1.2;
-}
-
 .intro {
   /* Wider than its text, because Linux can draw the text wider and a third line
      would make the page scroll. `balance` keeps the line break of the design. */
@@ -157,15 +121,6 @@
   text-align: center;
 }
 
-.footer {
-  min-height: 44px;
-  color: var(--color-text-faint);
-  font-size: 13px;
-  letter-spacing: 1px;
-  line-height: 1.2;
-  text-align: center;
-}
-
 @media (min-width: 1280px) and (min-height: 800px) {
   .main {
     grid-template-columns: 607px 380px;
@@ -173,22 +128,6 @@
     width: 1280px;
     min-height: 754.4px;
     padding: 48.5px 110px 0 80px;
-  }
-
-  .brand {
-    gap: 18px;
-  }
-
-  .logo img {
-    height: 160px;
-  }
-
-  .badge {
-    margin-top: 30px;
-  }
-
-  .tagline {
-    padding-top: 17.4px;
   }
 
   .intro {
@@ -243,9 +182,5 @@
     padding-top: 27.7px;
     font-size: 15px;
     line-height: 1.7;
-  }
-
-  .footer {
-    min-height: 45.6px;
   }
 }

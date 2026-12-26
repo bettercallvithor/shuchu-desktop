@@ -1,0 +1,56 @@
+.brand {
+  display: flex;
+  gap: 16.25px;
+}
+
+.logo {
+  margin: 0;
+  line-height: 0;
+}
+
+.logo img {
+  height: 108px;
+}
+
+.badge {
+  margin-top: 20px;
+}
+
+.tagline {
+  margin: 0;
+  padding-top: 14px;
+  color: var(--color-text-faint);
+  font-size: 13px;
+  letter-spacing: 3px;
+  line-height: 1.2;
+}
+
+@media (min-width: 1280px) and (min-height: 800px) {
+  .large {
+    gap: 18px;
+  }
+
+  .large .logo img {
+    height: 160px;
+  }
+
+  .large .badge {
+    margin-top: 30px;
+  }
+
+  .medium {
+    gap: 14.25px;
+  }
+
+  .medium .logo img {
+    height: 140px;
+  }
+
+  .medium .badge {
+    margin-top: 26px;
+  }
+
+  .tagline {
+    padding-top: 17.4px;
+  }
+}

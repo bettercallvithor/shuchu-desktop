@@ -1,0 +1,61 @@
+/* The footer stays at the bottom of the window, and the content is centered in
+   the space above it. */
+.page {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  justify-content: safe center;
+  min-height: 100vh;
+}
+
+/* Each side is centered on its own, so the left one never moves. */
+.main {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 504px;
+  align-items: center;
+  width: 960px;
+  min-height: 556px;
+  padding: 8px 48px 0;
+}
+
+.title {
+  margin: 26.4px 0 0;
+  color: var(--color-ink);
+  font-family: var(--font-title);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.intro {
+  margin: 12.6px 0 0;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+@media (min-width: 1280px) and (min-height: 800px) {
+  .main {
+    grid-template-columns: 1fr 640px;
+    width: 1280px;
+    min-height: 754.4px;
+    padding: 45.6px 74px 0;
+  }
+
+  .title {
+    margin-top: 35.1px;
+    font-size: 34px;
+  }
+
+  .intro {
+    margin-top: 16.6px;
+    font-size: 18px;
+  }
+}
