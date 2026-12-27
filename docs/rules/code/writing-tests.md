@@ -5,12 +5,13 @@ These rules apply to the tests of every feature. For where code goes, see [Code 
 ## All tests
 
 - Don't check again what another test already checks.
-- Never make anything public only for a test.
+- Make something public for a test only when it makes both the code and the test clearer, such as giving a function with its own rules its own file.
 - Write fakes by hand. Don't add a mocking library.
+- When a test needs a folder, use a temporary one that is deleted at the end, even when the test fails.
 
 ## Unit tests
 
-- Test one part of the code. Fake only what reaches the system. Everything else stays real.
+- Test one part of the code. Fake only what reaches the system or another feature. Everything else stays real.
 - If a test needs many fakes, the code does too much. Split the code instead of adding another fake.
 
 ## Integration tests
@@ -34,15 +35,27 @@ These rules apply to the tests of every feature. For where code goes, see [Code 
 
 ## Rust
 
+### Names
+
+- Name each test `<function>_when_<situation>_<what we expect>`, starting with the function it tests.
+- Leave out `when_<situation>` when there is no special situation: `<function>_<what we expect>`.
+
 ### Unit tests
 
-- Fake only the repositories.
-- Write one fake for each repository, and use it in all the unit tests of that feature.
-- Put rules in the domain when you can. They need no fakes.
-- Write them in the file they test.
+- In a service's test, fake only the repositories and the traits that reach another feature. The other services of the same feature stay real.
+- Write one fake for each repository, in the repository layer, and use it in the tests of all the feature's services.
+- Test every public function of a service or a repository in the file that has it, not through the code that uses it.
+- Test a repository with real files.
 
 ### Integration tests
 
+- Write one only for what a fake can't prove: that the real files are right and that the pieces work together. Everything else goes in a unit test.
+- Test one situation in each test.
+- Reach each situation through the app's real workflow. Do by hand only what happens outside Shuchu, such as renaming a folder.
+- Don't put anything in a test that the app never uses, such as a file it doesn't read.
+- Start at the service. A command needs a window and the system's dialogs, so the test passes what the user would choose in them.
+- Call the service through its module, `services::<function>`, so it's clear where the test starts. If a helper makes the call, name it `call_<function>`.
 - Only the place they work on can be fake, such as the folder.
 - Write them in the feature's `integration_tests.rs`, which can use the private layers.
-- When a test needs a folder, use a temporary one that the test deletes at the end, even when it fails.
+- Put what the integration tests of every feature share in `src-tauri/src/features/test_app.rs`. Each feature adds its own steps to it from its `integration_tests.rs`.
+- Add a step to it only when other features need it and it makes their setup faster, such as creating what they start from. A step that only one feature uses is a normal function in that feature's `integration_tests.rs`.

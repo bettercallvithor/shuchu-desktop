@@ -16,7 +16,11 @@
         "height": 800,
         "minWidth": 960,
         "minHeight": 600,
-        "preventOverflow": true
+        "preventOverflow": true,
+        "visible": false,
+        "theme": "Light",
+        "backgroundColor": "#f4f0e6",
+        "titleBarStyle": "Transparent"
       }
     ],
     "security": {

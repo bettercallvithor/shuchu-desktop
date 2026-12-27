@@ -1,0 +1,14 @@
+.footer {
+  min-height: 44px;
+  color: var(--color-text-faint);
+  font-size: 13px;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@media (min-width: 1280px) and (min-height: 800px) {
+  .footer {
+    min-height: 45.6px;
+  }
+}

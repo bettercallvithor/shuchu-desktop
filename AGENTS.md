@@ -13,7 +13,7 @@ From the repository root:
 ```bash
 bun install          # also needed in every new git worktree
 bun run tauri dev    # run the desktop app
-bun run lint         # check the colors and the imports
+bun run lint         # check the colors, the imports and the types
 bun run build        # lint, type-check and build the frontend
 bun run test         # run the frontend tests
 ```

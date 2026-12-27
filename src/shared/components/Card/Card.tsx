@@ -1,5 +1,5 @@
 import { ArrowRight, type LucideIcon } from "lucide-react";
-import styles from "@/features/launch/components/VaultCard/VaultCard.module.css";
+import styles from "@/shared/components/Card/Card.module.css";
 
 type Props = {
   variant: "primary" | "secondary";
@@ -9,8 +9,8 @@ type Props = {
   onClick?: () => void;
 };
 
-/** A button for one way to start. Without `onClick`, clicking it does nothing. */
-function VaultCard({ variant, icon: Icon, title, description, onClick }: Props) {
+/** A card with a title, a description and icons. Without `onClick`, clicking it does nothing. */
+function Card({ variant, icon: Icon, title, description, onClick }: Props) {
   return (
     <button type="button" className={`${styles.card} ${styles[variant]}`} onClick={onClick}>
       <Icon size={26} strokeWidth={1.6} nonScalingStroke />
@@ -21,4 +21,4 @@ function VaultCard({ variant, icon: Icon, title, description, onClick }: Props) 
   );
 }
 
-export default VaultCard;
+export default Card;

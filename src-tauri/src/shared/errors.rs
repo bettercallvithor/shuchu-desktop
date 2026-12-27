@@ -1,5 +1,5 @@
 use tauri::WebviewWindow;
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 /// What the user reads when an action fails.
 pub(crate) trait ErrorMessage {
@@ -19,15 +19,36 @@ impl<T, E: ErrorMessage> OrShowError<T> for Result<T, E> {
         match self {
             Ok(value) => Some(value),
             Err(error) => {
-                window
-                    .dialog()
-                    .message(error.text())
-                    .title(error.title())
-                    .kind(MessageDialogKind::Error)
-                    .parent(window)
-                    .blocking_show();
+                show_error(&error, MessageDialogButtons::Ok, window);
                 None
             }
         }
     }
+}
+
+/// Shows the error with two buttons, and answers whether the user chose the first one. Closing the
+/// message counts as the second.
+pub(crate) fn show_error_with_buttons(
+    error: &impl ErrorMessage,
+    first_button: &str,
+    second_button: &str,
+    window: &WebviewWindow,
+) -> bool {
+    let buttons = MessageDialogButtons::OkCancelCustom(first_button.into(), second_button.into());
+    show_error(error, buttons, window)
+}
+
+fn show_error(
+    error: &impl ErrorMessage,
+    buttons: MessageDialogButtons,
+    window: &WebviewWindow,
+) -> bool {
+    window
+        .dialog()
+        .message(error.text())
+        .title(error.title())
+        .kind(MessageDialogKind::Error)
+        .buttons(buttons)
+        .parent(window)
+        .blocking_show()
 }

@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { getVersion } from "@tauri-apps/api/app";
 import { FolderInput, FolderPlus, Info } from "lucide-react";
 import emptySlot from "@/assets/launch/empty-slot.svg";
-import logo from "@/assets/launch/logo.svg";
 import seal from "@/assets/launch/seal.png";
+import BrandLogo from "@/features/launch/components/BrandLogo/BrandLogo";
 import Circle from "@/features/launch/components/Circle/Circle";
-import VaultCard from "@/features/launch/components/VaultCard/VaultCard";
+import Footer from "@/features/launch/components/Footer/Footer";
+import Card from "@/shared/components/Card/Card";
 import styles from "@/features/launch/FirstLaunchPage.module.css";
+import { useOpenVault } from "@/features/launch/useOpenVault";
 
 type Props = {
   tryOpenVault: () => Promise<boolean>;
@@ -15,62 +15,30 @@ type Props = {
 
 /** Introduces Shuchu and the ways to start, and calls `onVaultOpened` after a vault is opened. */
 function FirstLaunchPage({ tryOpenVault, onVaultOpened }: Props) {
-  // Empty until the version is known, so the centered text never shifts.
-  const [footer, setFooter] = useState("");
-
-  useEffect(() => {
-    getVersion().then(
-      (version) => setFooter(`Free and open source · v${version} beta`),
-      () => setFooter("Free and open source"),
-    );
-  }, []);
-
-  const opening = useRef(false);
-
-  async function handleOpen() {
-    // Not `disabled`, which would change the card's look and take its focus away.
-    if (opening.current) return;
-    opening.current = true;
-    try {
-      const vaultOpened = await tryOpenVault();
-      if (vaultOpened) onVaultOpened();
-    } catch (error) {
-      console.error(error);
-    } finally {
-      opening.current = false;
-    }
-  }
+  const openVault = useOpenVault(tryOpenVault, onVaultOpened);
 
   return (
     <div className={styles.page}>
       <main className={styles.main}>
         <div>
-          <div className={styles.brand}>
-            <h1 className={styles.logo}>
-              <img src={logo} alt="Shuchu" />
-            </h1>
-            <span className={styles.badge}>BETA</span>
-          </div>
-          <p className={styles.tagline}>
-            <span lang="ja">集中</span> · SHOO-CHOO · CONCENTRATION
-          </p>
+          <BrandLogo size="large" />
           <p className={styles.intro}>
             Choose a folder for your studies. Shuchu keeps your courses and lesson boards there as
             plain files. No account, no cloud, works offline.
           </p>
           <div className={styles.cards}>
-            <VaultCard
+            <Card
               variant="primary"
               icon={FolderPlus}
               title="Create a new vault"
               description="Choose an empty folder and Shuchu sets it up for you."
             />
-            <VaultCard
+            <Card
               variant="secondary"
               icon={FolderInput}
               title="Open an existing vault"
               description="Choose a folder you already use with Shuchu."
-              onClick={handleOpen}
+              onClick={() => openVault()}
             />
           </div>
           <div className={styles.note}>
@@ -100,7 +68,7 @@ function FirstLaunchPage({ tryOpenVault, onVaultOpened }: Props) {
           </p>
         </div>
       </main>
-      <footer className={styles.footer}>{footer}</footer>
+      <Footer />
     </div>
   );
 }

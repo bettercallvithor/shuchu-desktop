@@ -39,9 +39,10 @@ export default [
     languageOptions: { parser: tseslint.parser },
     // So an eslint-disable comment can't skip the check.
     linterOptions: { noInlineConfig: true },
-    rules: restrict(relativeImport),
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: { ...restrict(relativeImport), "@typescript-eslint/no-explicit-any": "error" },
   },
-  // Replaces the rules above for the files of each feature.
+  // Replaces the import rules above for the files of each feature.
   ...features.map((feature) => ({
     files: [`src/features/${feature}/**`],
     rules: restrict(relativeImport, otherFeature(feature)),
