@@ -98,6 +98,7 @@ function findVaults(vaults: ListedVault[], text: string) {
     shouldSort: false,
     useExtendedSearch: true,
   });
+  
   // In the extended search, `'"text"` finds exactly that text. The normal one also finds typos,
   // and reads a long text in pieces of 32 characters that match on their own. A `|` means "or"
   // even inside the quotes, and `\|` is a normal one.
