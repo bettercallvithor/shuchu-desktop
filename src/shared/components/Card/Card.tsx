@@ -2,14 +2,19 @@ import { ArrowRight, type LucideIcon } from "lucide-react";
 import styles from "@/shared/components/Card/Card.module.scss";
 
 type Props = {
+  /** `primary` is for the main choice, which stands out, and `secondary` is for the others. */
   variant: "primary" | "secondary";
+  /** Shown above the title, as a picture of what the card does. */
   icon: LucideIcon;
+  /** The name of what clicking the card does, such as "Create a new vault". */
   title: string;
+  /** Shown under the title. Tells the user more about what happens after clicking. */
   description: string;
+  /** Called when the user clicks anywhere on the card. Without it, clicking does nothing. */
   onClick?: () => void;
 };
 
-/** A card with a title, a description and icons. Without `onClick`, clicking it does nothing. */
+/** A card with a title, a description and icons. */
 function Card({ variant, icon: Icon, title, description, onClick }: Props) {
   return (
     <button type="button" className={`${styles.card} ${styles[variant]}`} onClick={onClick}>

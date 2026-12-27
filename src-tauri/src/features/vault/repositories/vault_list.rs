@@ -20,10 +20,19 @@ pub(crate) trait VaultListRepository {
     /// Puts the vault first on the list. Replaces the same vault, even if it was in another folder,
     /// and any other vault with the same path. If the list can't be read, logs the error and starts
     /// a new list with this vault.
+    ///
+    /// # Arguments
+    ///
+    /// - `vault`: the vault that was just opened, with where it is now and when it was opened.
     fn add(&self, vault: ListedVault) -> io::Result<()>;
 
-    /// Deletes the vault with this ID from the list, and keeps the others. If the list can't be
-    /// read, gives the error and saves nothing.
+    /// Deletes one vault from the list, and keeps the others. If the list can't be read, gives the
+    /// error and saves nothing.
+    ///
+    /// # Arguments
+    ///
+    /// - `id`: the ID of the vault to delete, which stays the same when its folder is renamed or
+    ///   moved.
     fn delete(&self, id: Uuid) -> io::Result<()>;
 }
 
@@ -36,6 +45,10 @@ pub(crate) struct FileVaultListRepository {
 impl FileVaultListRepository {
     /// Uses the `vaults.json` in the app's local data folder. If the system doesn't give that
     /// folder, every call that needs it gives the error.
+    ///
+    /// # Arguments
+    ///
+    /// - `app`: the running app, which knows where that folder is on this computer.
     pub(crate) fn new(app: &AppHandle) -> Self {
         Self {
             folder: app

@@ -11,9 +11,21 @@ use crate::features::vault::{
 };
 
 /// Keeps the chosen folder as the opened vault, puts it on the list of vaults, and answers whether
-/// it was opened. If the folder isn't a vault yet, sets it up only if `confirm_set_up` answers yes.
-/// A problem with the list never keeps the vault from opening. If a vault on the list can't be
-/// opened, removes it from the list only if `confirm_remove` answers yes to the reason.
+/// it was opened. A problem with the list never keeps the vault from opening.
+///
+/// # Arguments
+///
+/// - `folder`: the folder to open. There is none when none came back from the folder picker, as
+///   when the user cancels, and then nothing is opened.
+/// - `confirm_set_up`: asks whether to use a folder that isn't a vault yet as one. It's set up only
+///   after a yes.
+/// - `confirm_remove`: asks whether to remove a vault on the list that can't be opened, and gets
+///   the reason why it can't. It's removed from the list only after a yes.
+/// - `vault_repository`: reads the folder, and sets it up as a vault.
+/// - `vault_list_repository`: the list that gets the opened vault, or loses the one that the user
+///   removes.
+/// - `current_vault_context`: where the opened vault's path is kept. It only changes when a vault
+///   is opened.
 pub(crate) fn open_chosen_folder(
     folder: Option<PathBuf>,
     confirm_set_up: impl FnOnce() -> bool,
