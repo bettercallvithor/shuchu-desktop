@@ -2,6 +2,7 @@
   "name": "shuchu",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "vite",
     "build": "bun run lint && tsc && vite build",

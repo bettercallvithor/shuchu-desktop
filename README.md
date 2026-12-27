@@ -17,8 +17,8 @@ Shuchu is a desktop app built with:
 
 ### Prerequisites
 
-- [Rust](https://www.rust-lang.org/tools/install)
-- [Bun](https://bun.sh/)
+- [Rust](https://www.rust-lang.org/tools/install). The version is set in [`rust-toolchain.toml`](rust-toolchain.toml), and `rustup` installs it automatically.
+- [Bun](https://bun.sh/). The recommended version is in [`package.json`](package.json).
 - Tauri's system libraries. On Ubuntu (including WSL), install them once:
 
   ```bash

@@ -22,7 +22,7 @@ From `src-tauri/`:
 
 ```bash
 cargo test --locked
-cargo clippy --locked --all-targets
+cargo clippy --locked --all-targets -- -D warnings
 cargo fmt --check
 ```
 
