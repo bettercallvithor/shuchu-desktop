@@ -99,8 +99,10 @@ function findVaults(vaults: ListedVault[], text: string) {
     useExtendedSearch: true,
   });
   // In the extended search, `'"text"` finds exactly that text. The normal one also finds typos,
-  // and reads a long text in pieces of 32 characters that match on their own.
-  return fuse.search(`'"${text}"`).map((result) => result.item);
+  // and reads a long text in pieces of 32 characters that match on their own. A `|` means "or"
+  // even inside the quotes, and `\|` is a normal one.
+  const escapedText = text.replace(/\|/g, "\\|");
+  return fuse.search(`'"${escapedText}"`).map((result) => result.item);
 }
 
 export default VaultList;

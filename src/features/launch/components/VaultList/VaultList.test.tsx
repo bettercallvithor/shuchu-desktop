@@ -100,6 +100,15 @@ test("finds a name typed with or without its accents", async () => {
   expect(screen.getByRole("list")).toHaveTextContent(name);
 });
 
+test("finds only the exact text when it has a |", async () => {
+  renderList([studies, { ...languages, name: "Math|Music" }, music]);
+
+  await searchFor("Math|Music");
+
+  expect(screen.getByRole("button", { name: /^Math\|Music/ })).toBeVisible();
+  expect(screen.queryByText("Music")).not.toBeInTheDocument();
+});
+
 test("opens the last opened vault", async () => {
   const onOpen = renderList([studies, languages]);
 
