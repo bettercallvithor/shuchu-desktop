@@ -7,15 +7,20 @@ import styles from "@/features/launch/YourVaultsPage.module.scss";
 import { useOpenVault } from "@/features/launch/useOpenVault";
 
 type Props = {
+  /** The vaults on the list. There is at least one, and the first is the last opened one. */
   vaults: ListedVault[];
+  /**
+   * Gets the path of the vault that the user opens from the list. It gets no path when they choose
+   * to open another folder, and then the system's folder picker opens, so they can choose one.
+   * Answers whether a vault was opened. It isn't when the user cancels the picker or says no to
+   * setting the folder up, or when the folder can't be opened.
+   */
   tryOpenVault: (path?: string) => Promise<boolean>;
+  /** Called after `tryOpenVault` answers that a vault was opened. */
   onVaultOpened: () => void;
 };
 
-/**
- * Shows the vaults that Shuchu knows, at least one, and opens one of them or another folder. Calls
- * `onVaultOpened` after a vault is opened.
- */
+/** Shows the vaults that Shuchu knows, and opens one of them or another folder. */
 function YourVaultsPage({ vaults, tryOpenVault, onVaultOpened }: Props) {
   const openVault = useOpenVault(tryOpenVault, onVaultOpened);
 

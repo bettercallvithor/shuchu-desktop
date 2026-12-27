@@ -14,9 +14,18 @@ pub(crate) trait VaultRepository {
     /// Gives the vault saved in the folder's `vault.json`, or nothing if the folder isn't a vault
     /// yet. If the folder or the file can't be read, gives the system's error. If the file's content
     /// isn't valid, gives an error of kind `InvalidData`.
+    ///
+    /// # Arguments
+    ///
+    /// - `folder`: the folder that the user wants to open. It doesn't have to be a vault.
     fn read(&self, folder: &Path) -> io::Result<Option<Vault>>;
 
     /// Saves the vault in a new `vault.json` in the folder, and fails if there is one already.
+    ///
+    /// # Arguments
+    ///
+    /// - `folder`: the folder that becomes a vault. It has to exist already.
+    /// - `vault`: the new vault's ID and creation date, which stay with the folder.
     fn set_up(&self, folder: &Path, vault: &Vault) -> io::Result<()>;
 }
 

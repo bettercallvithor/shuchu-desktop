@@ -34,8 +34,15 @@ impl ErrorMessage for CantOpenVault {
     }
 }
 
-/// Opens the folder with this path, or lets the user choose one if there is no path, and answers
-/// whether it was opened as a vault. Asks before setting it up if it isn't a vault yet.
+/// Opens a folder, and answers whether it was opened as a vault. Asks before setting it up if it
+/// isn't a vault yet.
+///
+/// # Arguments
+///
+/// - `path`: the folder to open, such as a vault on the list. Without it, the system's folder
+///   picker opens, so the user can choose one.
+/// - `window`: the window that the folder picker, the question and the error messages are attached
+///   to.
 #[tauri::command]
 pub(crate) async fn try_open_vault(path: Option<String>, window: WebviewWindow) -> bool {
     let folder = path.map(PathBuf::from).or_else(|| pick_folder(&window));

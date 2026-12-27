@@ -9,11 +9,17 @@ import styles from "@/features/launch/FirstLaunchPage.module.scss";
 import { useOpenVault } from "@/features/launch/useOpenVault";
 
 type Props = {
+  /**
+   * Called when the user chooses to open an existing vault. The system's folder picker opens, so
+   * they can choose its folder. Answers whether a vault was opened. It isn't when the user cancels
+   * the picker or says no to setting the folder up, or when the folder can't be opened.
+   */
   tryOpenVault: () => Promise<boolean>;
+  /** Called after `tryOpenVault` answers that a vault was opened. */
   onVaultOpened: () => void;
 };
 
-/** Introduces Shuchu and the ways to start, and calls `onVaultOpened` after a vault is opened. */
+/** Introduces Shuchu and the ways to start. */
 function FirstLaunchPage({ tryOpenVault, onVaultOpened }: Props) {
   const openVault = useOpenVault(tryOpenVault, onVaultOpened);
 

@@ -7,8 +7,13 @@ use crate::features::vault::{
     domains::ListedVault, dtos::ListedVaultDto, repositories::VaultListRepository,
 };
 
-/// Gives the vaults on the list, in order, or an empty list if it can't be read. Without a home
-/// folder, their paths are shown whole.
+/// Gives the vaults on the list, in order, or an empty list if it can't be read.
+///
+/// # Arguments
+///
+/// - `home_folder`: the user's home folder, shown as `~` in the paths. Without it, the paths are
+///   shown whole.
+/// - `vault_list_repository`: where the list is read from.
 pub(crate) fn list_vaults(
     home_folder: Option<&Path>,
     vault_list_repository: &impl VaultListRepository,
@@ -38,6 +43,12 @@ pub(crate) fn list_vaults(
 }
 
 /// Adds the vault that was just opened to the list. Only logs what goes wrong.
+///
+/// # Arguments
+///
+/// - `id`: the ID saved in the vault, which finds it on the list even after its folder moves.
+/// - `path`: where the vault's folder is now, which is what opens it again from the list.
+/// - `vault_list_repository`: the list that gets the vault.
 pub(super) fn add_to_list(id: Uuid, path: &str, vault_list_repository: &impl VaultListRepository) {
     let opened_vault = ListedVault {
         id,
@@ -51,6 +62,12 @@ pub(super) fn add_to_list(id: Uuid, path: &str, vault_list_repository: &impl Vau
 }
 
 /// Removes the vault from the list. Only logs what goes wrong.
+///
+/// # Arguments
+///
+/// - `id`: the ID of the vault to remove. The others stay on the list.
+/// - `vault_list_repository`: the saved list that the vault leaves. The vault's folder isn't
+///   touched.
 pub(super) fn remove_from_list(id: Uuid, vault_list_repository: &impl VaultListRepository) {
     vault_list_repository
         .delete(id)

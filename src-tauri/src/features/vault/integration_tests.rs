@@ -25,6 +25,10 @@ enum Answer {
 impl TestApp {
     /// Gives the folder of a new vault, set up and put on the list by the real service, as when the
     /// user chooses an empty folder and answers yes.
+    ///
+    /// # Arguments
+    ///
+    /// - `name`: the name of the vault's folder, which tells it apart from the test's other vaults.
     pub(crate) fn create_vault(&self, name: &str) -> PathBuf {
         let folder = self.create_folder(name);
         let opened = call_open_chosen_folder(self, &folder, Answer::Yes);

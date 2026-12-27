@@ -1,7 +1,12 @@
 import styles from "@/shared/components/Badge/Badge.module.scss";
 
 type Props = {
+  /**
+   * `outlined` only draws a line around the label, for the page itself, as with "BETA". `filled`
+   * has its own background, so it can be read on a dark one, as with "LAST OPENED".
+   */
   variant: "outlined" | "filled";
+  /** The badge's text, shown as written. Keep it short, because it never wraps. */
   label: string;
 };
 

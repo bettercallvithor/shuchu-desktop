@@ -22,6 +22,11 @@ impl TestApp {
     }
 
     /// Creates an empty folder, as the user does outside Shuchu.
+    ///
+    /// # Arguments
+    ///
+    /// - `name`: the folder's name inside the test's temporary folder. No folder there can have it
+    ///   yet.
     pub(super) fn create_folder(&self, name: &str) -> PathBuf {
         let folder = self.temp_dir.path().join(name);
         fs::create_dir(&folder).unwrap();

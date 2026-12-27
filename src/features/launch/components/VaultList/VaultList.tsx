@@ -19,14 +19,15 @@ export type ListedVault = {
 };
 
 type Props = {
+  /** The vaults to show and search. There is at least one, and the first is the last opened one. */
   vaults: ListedVault[];
+  /** Gets the path of the vault that the user opens. */
   onOpen: (path: string) => void;
 };
 
 /**
- * The vaults that Shuchu knows. `vaults` has at least one, and the first is the last opened one,
- * which always shows. During a search, the list looks as if the others that match were the only
- * ones. Calls `onOpen` with the path of the vault that the user opens.
+ * The vaults that Shuchu knows. The last opened one always shows. During a search, the list looks
+ * as if the others that match were the only ones.
  */
 function VaultList({ vaults, onOpen }: Props) {
   const [search, setSearch] = useState("");

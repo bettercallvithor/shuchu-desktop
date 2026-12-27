@@ -87,6 +87,16 @@ These rules apply to the code of every feature. For where code goes, see [Code s
 ### Documentation
 
 - Write doc comments with `///`. Public means any `pub`, also `pub(crate)` and `pub(super)`, and the methods of a trait, documented where the trait is defined.
+- List the parameters under an `# Arguments` heading, one item for each except `self`:
+
+  ```rust
+  /// <What the function does.>
+  ///
+  /// # Arguments
+  ///
+  /// - `<name>`: <what it's for>. A long explanation continues on the next line,
+  ///   indented by two spaces.
+  ```
 
 ### Order of a file
 

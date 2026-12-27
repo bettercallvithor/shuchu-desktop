@@ -11,6 +11,10 @@ pub(crate) trait ErrorMessage {
 
 pub(crate) trait OrShowError<T> {
     /// Gives the value, or shows the error to the user and gives nothing.
+    ///
+    /// # Arguments
+    ///
+    /// - `window`: the window that the error message is attached to.
     fn or_show_error(self, window: &WebviewWindow) -> Option<T>;
 }
 
@@ -26,8 +30,15 @@ impl<T, E: ErrorMessage> OrShowError<T> for Result<T, E> {
     }
 }
 
-/// Shows the error with two buttons, and answers whether the user chose the first one. Closing the
-/// message counts as the second.
+/// Shows the error with two buttons, and answers whether the user said yes.
+///
+/// # Arguments
+///
+/// - `error`: what went wrong. Its title and text are what the user reads.
+/// - `first_button`: the text of the button that answers yes.
+/// - `second_button`: the text of the button that answers no. Closing the message counts as
+///   choosing it.
+/// - `window`: the window that the message is attached to.
 pub(crate) fn show_error_with_buttons(
     error: &impl ErrorMessage,
     first_button: &str,
