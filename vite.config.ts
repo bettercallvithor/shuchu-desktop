@@ -26,6 +26,7 @@ export default defineConfig(() => ({
   // Sass doesn't read tsconfig.json, so this is where `@/` points for Sass and for TypeScript imports.
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
+    dir: "src",
     environment: "jsdom",
     setupFiles: "./src/test-setup.ts",
   },
