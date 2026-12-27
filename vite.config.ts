@@ -1,8 +1,8 @@
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
-// @ts-expect-error type error without @types/node package
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 const host = process.env.TAURI_DEV_HOST;
 
 // The font packages list each file as .woff2 and again as the older .woff, which
@@ -23,8 +23,8 @@ function dropWoff(): Plugin {
 // https://vite.dev/config/
 export default defineConfig(() => ({
   plugins: [dropWoff(), react()],
-  // Reads the `@/` path from tsconfig.json.
-  resolve: { tsconfigPaths: true },
+  // Sass doesn't read tsconfig.json, so this is where `@/` points for Sass and for TypeScript imports.
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
     environment: "jsdom",
     setupFiles: "./src/test-setup.ts",

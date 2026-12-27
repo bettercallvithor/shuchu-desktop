@@ -14,7 +14,8 @@ function rule(enabled) {
     root.walkDecls((declaration) => {
       // What is inside @property describes a variable, and styles nothing.
       if (declaration.parent.type === "atrule" && declaration.parent.name === "property") return;
-      if (!declaration.prop.startsWith("--")) styled = true;
+      // CSS variables start with "--", and Sass variables with "$".
+      if (!/^(--|\$)/.test(declaration.prop)) styled = true;
       else if (styled) {
         stylelint.utils.report({
           ruleName,

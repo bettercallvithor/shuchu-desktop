@@ -1,0 +1,68 @@
+@use "@/styles/window";
+
+.brand {
+  display: flex;
+  gap: 16.25px;
+}
+
+.large {
+  @include window.large-window {
+    gap: 18px;
+  }
+}
+
+.medium {
+  @include window.large-window {
+    gap: 14.25px;
+  }
+}
+
+.logo {
+  margin: 0;
+  line-height: 0;
+
+  img {
+    height: 108px;
+
+    .large & {
+      @include window.large-window {
+        height: 160px;
+      }
+    }
+
+    .medium & {
+      @include window.large-window {
+        height: 140px;
+      }
+    }
+  }
+}
+
+.badge {
+  margin-top: 20px;
+
+  .large & {
+    @include window.large-window {
+      margin-top: 30px;
+    }
+  }
+
+  .medium & {
+    @include window.large-window {
+      margin-top: 26px;
+    }
+  }
+}
+
+.tagline {
+  margin: 0;
+  padding-top: 14px;
+  color: var(--color-text-faint);
+  font-size: 13px;
+  letter-spacing: 3px;
+  line-height: 1.2;
+
+  @include window.large-window {
+    padding-top: 17.4px;
+  }
+}

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import styles from "@/shared/components/TextField/TextField.module.css";
+import styles from "@/shared/components/TextField/TextField.module.scss";
 
 type Props = {
   /** Shown before the text. */

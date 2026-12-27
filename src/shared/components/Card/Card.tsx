@@ -1,5 +1,5 @@
 import { ArrowRight, type LucideIcon } from "lucide-react";
-import styles from "@/shared/components/Card/Card.module.css";
+import styles from "@/shared/components/Card/Card.module.scss";
 
 type Props = {
   variant: "primary" | "secondary";

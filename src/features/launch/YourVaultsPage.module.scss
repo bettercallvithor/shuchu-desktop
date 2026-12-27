@@ -1,3 +1,6 @@
+@use "@/styles/window";
+@use "@/features/launch/footer";
+
 /* The footer stays at the bottom of the window, and the content is centered in
    the space above it. */
 .page {
@@ -14,9 +17,17 @@
   display: grid;
   grid-template-columns: 1fr 504px;
   align-items: center;
-  width: 960px;
-  min-height: 556px;
+  width: window.$width;
+  min-height: window.$height - footer.$height;
   padding: 8px 48px 0;
+
+  @include window.large-window {
+    grid-template-columns: 1fr 640px;
+    width: window.$large-width;
+    min-height: window.$large-height - footer.$large-height;
+    /* The footer's height on top centers the content in the whole window. */
+    padding: footer.$large-height 74px 0;
+  }
 }
 
 .title {
@@ -26,12 +37,22 @@
   font-size: 27px;
   font-weight: 700;
   line-height: 1.2;
+
+  @include window.large-window {
+    margin-top: 35.1px;
+    font-size: 34px;
+  }
 }
 
 .intro {
   margin: 12.6px 0 0;
   font-size: 16px;
   line-height: 1.7;
+
+  @include window.large-window {
+    margin-top: 16.6px;
+    font-size: 18px;
+  }
 }
 
 .buttons {
@@ -39,23 +60,4 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-top: 14px;
-}
-
-@media (min-width: 1280px) and (min-height: 800px) {
-  .main {
-    grid-template-columns: 1fr 640px;
-    width: 1280px;
-    min-height: 754.4px;
-    padding: 45.6px 74px 0;
-  }
-
-  .title {
-    margin-top: 35.1px;
-    font-size: 34px;
-  }
-
-  .intro {
-    margin-top: 16.6px;
-    font-size: 18px;
-  }
 }

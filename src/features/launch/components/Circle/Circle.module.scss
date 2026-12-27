@@ -1,3 +1,5 @@
+$arc-length: 621;
+
 .artwork {
   /* The dotted circle has a color of its own. */
   --circle-dots: #b9b09c;
@@ -22,18 +24,16 @@
 .reveal {
   stroke: var(--circle-mask);
   /* The arc's length, so moving the dash by this much hides all of it. */
-  stroke-dasharray: 621;
-}
+  stroke-dasharray: $arc-length;
 
-/* Without the animation, the whole circle is there. */
-@media (prefers-reduced-motion: no-preference) {
-  .reveal {
+  /* Without the animation, the whole circle is there. */
+  @media (prefers-reduced-motion: no-preference) {
     animation: draw 2s ease-in-out;
   }
 }
 
 @keyframes draw {
   from {
-    stroke-dashoffset: 621;
+    stroke-dashoffset: $arc-length;
   }
 }

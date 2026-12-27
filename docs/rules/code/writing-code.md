@@ -37,13 +37,43 @@ These rules apply to the code of every feature. For where code goes, see [Code s
 
 ### Styles
 
-- Write styles as CSS Modules, one file for each component.
-- Write a color only where a CSS variable is defined. `bun run lint` fails anywhere else, and `bun run build` runs it first.
-- In a CSS file, define all variables before the first style. `bun run lint` checks it.
-- Define shared color variables in `src/styles/base.css`. Define the ones that only one component uses in that component's CSS file.
+- Write styles as CSS Modules in Sass, one file for each component.
+- Write a color only where a CSS variable is defined, never in a `$name`. `bun run lint` fails anywhere else, and `bun run build` runs it first.
+- In each file, define all variables, `--name` and `$name`, before the first style. `bun run lint` checks it.
+- A class whose other styles must come later in the file can still have its variables in a separate block at the top.
+- Define shared color variables in `src/styles/base.css`. Define the ones that only one component uses in that component's file.
 - When another page or feature needs the same look, use the existing component. Don't copy its styles or colors.
 - Define interaction states, such as hover, focus and pressed, in code. Penpot only shows components at rest.
 - In interaction states, use colors already used in the Penpot file.
+- Give each class one block, with its styles, its large-window styles, its states and what changes inside a parent:
+
+  ```scss
+  @use "@/styles/window";
+
+  .<class> {
+    padding: <value>;
+
+    @include window.large-window {
+      padding: <large value>;
+    }
+
+    &:hover {
+      background: var(--<color>);
+    }
+
+    .<parent> & {
+      margin: <value>;
+    }
+  }
+  ```
+
+- Nest an element without a class in the class that contains it.
+- Nest at most two levels inside a class, so selectors stay weak and don't copy the markup. Large-window blocks don't count. `bun run lint` checks it.
+- Some styles only apply in large windows, whose size is in `src/styles/_window.scss`. Write them in `@include window.large-window { … }`, inside the class they change, not together at the end of the file.
+- When a variant or a parent changes a property that the class changes in large windows, give it its own large-window value too. Otherwise, its normal value can win over the class's large-window one.
+- When a number depends on another, calculate it from a `$name`.
+- Never use a negative margin, padding or position. Change the layout instead. `bun run lint` checks it.
+- Load shared Sass files with `@use` and `@/`.
 
 ### Icons
 

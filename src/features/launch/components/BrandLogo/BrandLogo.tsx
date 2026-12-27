@@ -1,15 +1,13 @@
 import logo from "@/assets/launch/logo.svg";
-import styles from "@/features/launch/components/BrandLogo/BrandLogo.module.css";
+import styles from "@/features/launch/components/BrandLogo/BrandLogo.module.scss";
 import Badge from "@/shared/components/Badge/Badge";
 
 type Props = {
+  /** How big the logo is in large windows. In small ones, it always has the same size. */
   size: "large" | "medium";
 };
 
-/**
- * The logo with the BETA badge, and the tagline with the meaning of the name. The `size` only
- * matters in large windows.
- */
+/** The logo with the BETA badge, and the tagline with the meaning of the name. */
 function BrandLogo({ size }: Props) {
   return (
     <>

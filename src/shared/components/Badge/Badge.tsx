@@ -1,4 +1,4 @@
-import styles from "@/shared/components/Badge/Badge.module.css";
+import styles from "@/shared/components/Badge/Badge.module.scss";
 
 type Props = {
   variant: "outlined" | "filled";
