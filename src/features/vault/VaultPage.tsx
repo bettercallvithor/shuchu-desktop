@@ -1,4 +1,4 @@
-import styles from "@/features/vault/VaultPage.module.css";
+import styles from "@/features/vault/VaultPage.module.scss";
 
 /** Says "Coming soon", until the vault has a page of its own. */
 function VaultPage() {

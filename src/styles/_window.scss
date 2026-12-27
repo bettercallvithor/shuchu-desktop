@@ -1,0 +1,11 @@
+// `src-tauri/tauri.conf.json` has the same sizes.
+$width: 960px;
+$height: 600px;
+$large-width: 1280px;
+$large-height: 800px;
+
+@mixin large-window {
+  @media (min-width: $large-width) and (min-height: $large-height) {
+    @content;
+  }
+}

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import styles from "@/features/launch/components/Circle/Circle.module.css";
+import styles from "@/features/launch/components/Circle/Circle.module.scss";
 
 // The shapes are exported from Penpot, the "Ensō (brush)" group of the first launch
 // frame, and not written by hand. To change them, change the design and export it

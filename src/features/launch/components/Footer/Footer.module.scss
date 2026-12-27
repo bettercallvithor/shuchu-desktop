@@ -1,0 +1,15 @@
+@use "@/styles/window";
+@use "@/features/launch/footer";
+
+.footer {
+  min-height: footer.$height;
+  color: var(--color-text-faint);
+  font-size: 13px;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-align: center;
+
+  @include window.large-window {
+    min-height: footer.$large-height;
+  }
+}

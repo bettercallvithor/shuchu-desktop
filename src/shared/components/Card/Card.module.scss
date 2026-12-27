@@ -1,3 +1,13 @@
+@use "@/styles/window";
+
+$padding: 20px;
+$large-padding: 26px 18px 26px 26px;
+$border-width: 1px;
+$arrow-top: 22px;
+$arrow-right: 20px;
+$large-arrow-top: 26px;
+$large-arrow-right: 21px;
+
 .primary {
   --card-background: #1b1a17;
   --card-hover: #3a3731;
@@ -31,7 +41,7 @@
   align-items: flex-start;
   width: 244px;
   min-height: 152px;
-  padding: 20px;
+  padding: $padding;
   border: none;
   border-radius: 6px;
   background: var(--card-background);
@@ -40,37 +50,57 @@
   font-family: var(--font-text);
   text-align: left;
   cursor: pointer;
-}
 
-.card:hover {
-  background: var(--card-hover);
-}
+  @include window.large-window {
+    width: 290px;
+    min-height: 228px;
+    padding: $large-padding;
+  }
 
-.card:active {
-  background: var(--card-pressed);
-}
+  &:hover {
+    background: var(--card-hover);
+  }
 
-.card:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 5px;
+  &:active {
+    background: var(--card-pressed);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 5px;
+  }
 }
 
 .secondary {
-  /* The border takes 1px of the padding. */
-  padding: 19px;
-  border: 1px solid var(--color-ink);
+  padding: $padding - $border-width;
+  border: $border-width solid var(--color-ink);
+
+  /* The same as in `.card`. Without it, the padding above would win here too. */
+  @include window.large-window {
+    padding: $large-padding;
+  }
 }
 
 .arrow {
   position: absolute;
-  top: 22px;
-  right: 20px;
+  top: $arrow-top;
+  right: $arrow-right;
   color: var(--card-arrow);
-}
 
-.secondary .arrow {
-  top: 21px;
-  right: 19px;
+  @include window.large-window {
+    top: $large-arrow-top;
+    right: $large-arrow-right;
+  }
+
+  .secondary & {
+    top: $arrow-top - $border-width;
+    right: $arrow-right - $border-width;
+
+    @include window.large-window {
+      top: $large-arrow-top;
+      right: $large-arrow-right;
+    }
+  }
 }
 
 .title {
@@ -79,6 +109,12 @@
   font-size: 18px;
   font-weight: 700;
   line-height: 1.2;
+
+  @include window.large-window {
+    margin-top: 18px;
+    font-size: 25px;
+    line-height: 1.4;
+  }
 }
 
 .description {
@@ -86,29 +122,9 @@
   color: var(--card-text-soft);
   font-size: 14px;
   line-height: 1.5;
-}
 
-@media (min-width: 1280px) and (min-height: 800px) {
-  .card {
-    width: 290px;
-    min-height: 228px;
-    padding: 26px 18px 26px 26px;
-  }
-
-  .arrow,
-  .secondary .arrow {
-    top: 26px;
-    right: 21px;
-  }
-
-  .title {
-    margin-top: 18px;
-    font-size: 25px;
-    line-height: 1.4;
-  }
-
-  /* The width makes the text wrap at the same words as in Penpot. */
-  .description {
+  @include window.large-window {
+    /* The width makes the text wrap at the same words as in Penpot. */
     width: 240px;
     margin-top: 11px;
     font-size: 15px;

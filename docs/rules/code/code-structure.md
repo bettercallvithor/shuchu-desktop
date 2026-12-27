@@ -30,12 +30,12 @@ Each feature has its own folder on each side, with these layers:
 ```
 src/features/<feature>/             # the UI layer
 ├── <Page>.tsx                      # the feature's main component
-├── <Page>.module.css
+├── <Page>.module.scss
 ├── <Page>.test.tsx
 └── components/
     └── <Component>/                # one folder for each other component the feature uses
         ├── <Component>.tsx
-        ├── <Component>.module.css
+        ├── <Component>.module.scss
         └── <Component>.test.tsx
 ```
 
@@ -49,6 +49,7 @@ src/features/<feature>/             # the UI layer
 
 - Put each shared component in its own folder, `src/shared/components/<Component>/`.
 - Put images in `src/assets/`, and shared styles in `src/styles/`.
+- Put shared Sass values and mixins in a file that starts with `_`, the Sass convention for files that only other Sass files load. When only one feature uses them, put the file in the feature's folder.
 
 ## Rust
 

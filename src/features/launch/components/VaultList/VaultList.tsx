@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Fuse from "fuse.js";
 import { ArrowRight, Search } from "lucide-react";
-import styles from "@/features/launch/components/VaultList/VaultList.module.css";
+import styles from "@/features/launch/components/VaultList/VaultList.module.scss";
 import { formatLastOpened } from "@/features/launch/formatLastOpened";
 import Badge from "@/shared/components/Badge/Badge";
 import TextField from "@/shared/components/TextField/TextField";

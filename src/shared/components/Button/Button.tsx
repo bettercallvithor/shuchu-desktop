@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import styles from "@/shared/components/Button/Button.module.css";
+import styles from "@/shared/components/Button/Button.module.scss";
 
 type Props = {
   icon: LucideIcon;

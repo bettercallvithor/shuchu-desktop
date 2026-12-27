@@ -3,7 +3,7 @@ import BrandLogo from "@/features/launch/components/BrandLogo/BrandLogo";
 import Footer from "@/features/launch/components/Footer/Footer";
 import VaultList, { type ListedVault } from "@/features/launch/components/VaultList/VaultList";
 import Button from "@/shared/components/Button/Button";
-import styles from "@/features/launch/YourVaultsPage.module.css";
+import styles from "@/features/launch/YourVaultsPage.module.scss";
 import { useOpenVault } from "@/features/launch/useOpenVault";
 
 type Props = {
