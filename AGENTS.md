@@ -49,6 +49,10 @@ Read each document when the table says, and follow it.
 - Every UI change needs a design in Penpot, **except interaction states**. Take visual values from it instead of inventing them. When a UI change has no design, ask the user for it before planning that part.
 - When something is still to be decided, ask the user instead of choosing for them, and record the answer in the feature's requirements file.
 
+## Code Review Rules
+
+When reviewing a pull request, read [.agents/code-review.md](.agents/code-review.md) first and follow it.
+
 ## Git
 
 - Name pull requests `#{Issue number}: {Issue title}`.

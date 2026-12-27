@@ -34,6 +34,7 @@ These rules apply to the code of every feature. For where code goes, see [Code s
 - Don't use `<br>` to control how text looks, because it has no meaning of its own. Put separate ideas in separate elements, such as two `<p>`, and space them with CSS.
 - When one text only needs to wrap at a certain place, keep it in one element and set its width in CSS. Don't split a sentence into several elements.
 - Use `<br>` only when the line break is part of the content, as in a poem or a mailing address.
+- Give every control that only shows an icon a name for screen readers, with `aria-label`.
 
 ### Styles
 

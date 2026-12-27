@@ -23,4 +23,5 @@ Use these words the same way in code, interface text and planning documents.
 - Seals and progress are worked out from each lesson's studied date and its place in the course, never stored separately.
 - A seal stays until the user removes it. Never add points, streaks, countdowns or anything that expires.
 - What isn't studied yet is shown quietly, with faint dotted lines and grey text, never as a warning.
+- Everything the user can do works with the keyboard alone, and makes sense in a screen reader.
 - When the system's Reduce Motion setting is on, seals and circles appear in place, without animation.
