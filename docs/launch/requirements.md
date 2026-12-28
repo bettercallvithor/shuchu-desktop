@@ -91,4 +91,4 @@ What the user sees when they start Shuchu. There are two start pages:
 - **The list of vaults can't be read:** Shuchu shows the first launch page and, on top of it, a system message titled **Your list of vaults can't be read**. It says "Your vaults and their files aren't affected. Open a vault from its folder to put it on the list again." Opening a vault puts it on the list again.
 - **A vault can't be removed from the list:** a system message titled **This vault can't be removed from the list** says "Nothing in its folder changed. Try again." The vault stays on the list.
 - **The list of vaults can't be saved when a vault opens:** there is no message, and the vault still opens.
-- **Shuchu can't even start what the user asked for:** a system message titled **Something went wrong** says "Shuchu couldn't do this. Try again."
+- **Something unexpected stops what the user asked for:** a system message titled **Something went wrong** says "Shuchu couldn't do this. Try again."

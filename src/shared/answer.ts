@@ -1,6 +1,6 @@
 /** Why a command can't be called. Any command's reason can have it, besides the command's own. */
 export enum CantCallReasonId {
-  /** Tauri refused the call, so Rust never ran. */
+  /** Something that Shuchu doesn't expect went wrong, such as Tauri refusing the call. */
   Unexpected = "unexpected",
 }
 
@@ -10,6 +10,12 @@ export type Reason<Id extends string> = {
   id: Id;
   /** What the user reads. */
   text: string;
+};
+
+/** What the user is told when something that Shuchu doesn't expect goes wrong. */
+export const unexpectedReason: Reason<CantCallReasonId> = {
+  id: CantCallReasonId.Unexpected,
+  text: "Shuchu couldn't do this. Try again.",
 };
 
 /** What every command gives: a value, or the reason why there is none. */

@@ -1,3 +1,4 @@
+import type { InvokeArgs } from "@tauri-apps/api/core";
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -57,4 +58,23 @@ test("keeps the card working when no vault is opened", async () => {
 
   expect(tryOpenVault).toHaveBeenCalledTimes(2);
   expect(onVaultOpened).not.toHaveBeenCalled();
+});
+
+test("says that something went wrong when opening fails, and the next click works", async () => {
+  const rust = vi.fn((_command: string, _args?: InvokeArgs) => "0.2.0");
+  mockIPC(rust);
+  const tryOpenVault = vi.fn(async () => true).mockRejectedValueOnce(new Error("Rust failed"));
+  const { openCard, onVaultOpened } = renderPage(tryOpenVault);
+
+  await userEvent.click(openCard);
+  const shown = rust.mock.calls.filter(([command]) => command === "show_error");
+  expect(shown).toHaveLength(1);
+  expect(shown[0][1]).toMatchObject({
+    title: "Something went wrong",
+    text: "Shuchu couldn't do this. Try again.",
+  });
+
+  await userEvent.click(openCard);
+  expect(tryOpenVault).toHaveBeenCalledTimes(2);
+  expect(onVaultOpened).toHaveBeenCalledOnce();
 });

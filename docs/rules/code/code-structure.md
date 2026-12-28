@@ -79,6 +79,7 @@ A **subject** is one thing that the feature works with, such as a course or the 
 
 - Use Tauri only in `commands/`, `src-tauri/src/shared/` and `lib.rs`. A repository may also use it, but only to find the app's own folders.
 - Keep logic out of commands, because no test starts there. A command only opens a dialog, calls a service, or both, and gives back the answer.
+- Make every command `async`, even a fast one. A normal command runs on the thread that draws the window, so the window freezes until it ends. How long that takes depends on the user's disk, and the compiler doesn't check it.
 - When the next step depends on what the user chooses, React asks and then calls the command for that step. A service never shows a dialog.
 - Only `commands/` uses another feature, through its `mod.rs`, and passes the data to its own services. The compiler enforces the `mod.rs` part.
 - A feature never gives its domain types to another feature or to React. It offers a DTO instead: a plain struct with only the data the other side needs, in its `dtos/`. Other features get it through `mod.rs`.
@@ -106,7 +107,6 @@ A **subject** is one thing that the feature works with, such as a course or the 
 
 - A command never shows a failure. React shows it with the `show_error` command, which is the same for every feature.
 - React also asks yes or no questions, with the `show_yes_no_dialog` command. Only the folder picker stays in the feature's command.
-- Make a command that uses a dialog `async`. A normal one freezes the window while the dialog is open, and the compiler doesn't check this.
 - Every command gives an `Answer`, from `src-tauri/src/shared/answer.rs`: a value, or a reason with an ID for React and a text for the user.
 - A service that a command uses gives a `Result` with its own typed error and logs the exact problem, unless React asks the user what to do next. The command converts it with `.into()`. A service that only other services use doesn't need to.
 - The IDs are an enum without data, in the feature's `dtos/`. Write the ID and the text of each error together, in one `match` in `commands/`.

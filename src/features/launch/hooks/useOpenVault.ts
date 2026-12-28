@@ -1,7 +1,11 @@
+import { error as logError } from "@tauri-apps/plugin-log";
 import { useRef } from "react";
+import { unexpectedReason } from "@/shared/answer";
+import { showError } from "@/shared/commands/showError";
 
 /**
- * Answers a function that opens a vault. Calls made while one is still running are ignored.
+ * Answers a function that opens a vault. Calls made while one is still running are ignored. When
+ * `tryOpenVault` throws, the error is logged and the user reads that something went wrong.
  *
  * @param tryOpenVault Opens the vault with this path, or a folder that the user chooses when there
  * is no path, and answers whether it was opened.
@@ -17,8 +21,15 @@ export function useOpenVault(
     // Not `disabled`, which would change the card's look and take its focus away.
     if (opening.current) return;
     opening.current = true;
-    const vaultOpened = await tryOpenVault(path);
-    opening.current = false;
-    if (vaultOpened) onVaultOpened();
+    try {
+      const vaultOpened = await tryOpenVault(path);
+      if (vaultOpened) onVaultOpened();
+    } catch (error) {
+      // There is nowhere else to report that the log failed.
+      logError(`Can't open a vault: ${error}`).catch(() => {});
+      await showError("Something went wrong", unexpectedReason);
+    } finally {
+      opening.current = false;
+    }
   };
 }

@@ -1,6 +1,6 @@
 import { invoke, type InvokeArgs } from "@tauri-apps/api/core";
 import { error as logError } from "@tauri-apps/plugin-log";
-import { type Answer, CantCallReasonId } from "@/shared/answer";
+import { type Answer, unexpectedReason } from "@/shared/answer";
 
 /**
  * Calls a Rust command and gives its answer. It never throws: a call that Tauri refuses is logged,
@@ -18,7 +18,6 @@ export async function callCommand<Value, Id extends string>(
   } catch (error) {
     // There is nowhere else to report that the log failed.
     logError(`Can't call ${command}: ${error}`).catch(() => {});
-    const text = "Shuchu couldn't do this. Try again.";
-    return { ok: false, value: null, reason: { id: CantCallReasonId.Unexpected, text } };
+    return { ok: false, value: null, reason: unexpectedReason };
   }
 }

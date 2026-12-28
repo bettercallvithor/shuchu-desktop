@@ -5,6 +5,7 @@ These rules apply to the tests of every feature. For where code goes, see [Code 
 ## All tests
 
 - Don't check again what another test already checks.
+- Don't check the log, neither that it was called nor what was logged. Check what the user sees or what the function gives back.
 - Make something public for a test only when it makes both the code and the test clearer, such as giving a function with its own rules its own file.
 - Write fakes by hand. Don't add a mocking library.
 - When a test needs a folder, use a temporary one that is deleted at the end, even when the test fails.
