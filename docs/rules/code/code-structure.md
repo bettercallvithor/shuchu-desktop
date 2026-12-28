@@ -49,7 +49,7 @@ src/features/<feature>/             # the UI layer
 - Use React Context only when the same thing would pass through many components.
 - Only `callCommand`, from `src/shared/commands/callCommand.ts`, uses `invoke`. The function of each command only adds the command's name and types.
 - The IDs of a command's reasons are an enum in the file of the command's function, with the same names as in Rust. Never write them as texts where they're used.
-- The code that calls a command checks `ok`, decides by the reason's ID and never by its text, and shows each failure with `showError`, from `src/shared/commands/showError.ts`, unless it asks the user what to do next. TypeScript can't check that a failure is shown, so review does.
+- The code that calls a command checks `ok`, decides by the reason's ID and never by its text, and shows each failure with `showErrorDialog`, from `src/shared/commands/showErrorDialog.ts`, unless it asks the user what to do next. TypeScript can't check that a failure is shown, so review does.
 
 ### Shared files
 
@@ -105,7 +105,7 @@ A **subject** is one thing that the feature works with, such as a course or the 
 
 ### Dialogs and errors
 
-- A command never shows a failure. React shows it with the `show_error` command, which is the same for every feature.
+- A command never shows a failure. React shows it with the `show_error_dialog` command, which is the same for every feature.
 - React also asks yes or no questions, with the `show_yes_no_dialog` command. Only the folder picker stays in the feature's command.
 - Every command gives an `Answer`, from `src-tauri/src/shared/answer.rs`: a value, or a reason with an ID for React and a text for the user.
 - A service that a command uses gives a `Result` with its own typed error and logs the exact problem, unless React asks the user what to do next. The command converts it with `.into()`. A service that only other services use doesn't need to.

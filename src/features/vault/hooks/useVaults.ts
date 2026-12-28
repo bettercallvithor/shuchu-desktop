@@ -5,7 +5,7 @@ import { pickFolder } from "@/features/vault/commands/pickFolder";
 import { removeFromList } from "@/features/vault/commands/removeFromList";
 import { setUpVault } from "@/features/vault/commands/setUpVault";
 import { CantCallReasonId, type Reason } from "@/shared/answer";
-import { showError } from "@/shared/commands/showError";
+import { showErrorDialog } from "@/shared/commands/showErrorDialog";
 import { showYesNoDialog } from "@/shared/commands/showYesNoDialog";
 
 const cantOpenTitle = "This folder can't be opened";
@@ -29,7 +29,7 @@ export function useVaults() {
     }
 
     setVaults([]); // First, so the message shows on top of the first launch page.
-    await showError("Your list of vaults can't be read", answer.reason);
+    await showErrorDialog("Your list of vaults can't be read", answer.reason);
   }
 
   async function tryOpenVault(listedPath?: string) {
@@ -53,7 +53,7 @@ export function useVaults() {
     const answer = await pickFolder();
     if (answer.ok) return answer.value;
 
-    await showError(cantOpenTitle, answer.reason);
+    await showErrorDialog(cantOpenTitle, answer.reason);
     return null;
   }
 
@@ -62,13 +62,19 @@ export function useVaults() {
    * whether the folder was set up.
    */
   async function offerToSetUp(path: string) {
-    const wantsToSetUp = await showYesNoDialog("Shuchu", "Use this folder as a vault?");
+    const question = await showYesNoDialog("Shuchu", "Use this folder as a vault?");
+    if (!question.ok) {
+      await showErrorDialog(cantOpenTitle, question.reason);
+      return false;
+    }
+
+    const wantsToSetUp = question.value;
     if (!wantsToSetUp) return false;
 
     const answer = await setUpVault(path);
     if (answer.ok) return true;
 
-    await showError(cantOpenTitle, answer.reason);
+    await showErrorDialog(cantOpenTitle, answer.reason);
     return false;
   }
 
@@ -79,11 +85,12 @@ export function useVaults() {
     
     // An unexpected problem is in Shuchu, so removing the vault wouldn't help.
     if (!listedVault || reason.id === CantCallReasonId.Unexpected) {
-      await showError(cantOpenTitle, reason);
+      await showErrorDialog(cantOpenTitle, reason);
       return;
     }
 
-    const wantsToRemove = await showError(cantOpenTitle, reason, ["Remove from list", "Keep"]);
+    const choice = await showErrorDialog(cantOpenTitle, reason, ["Remove from list", "Keep"]);
+    const wantsToRemove = choice.ok && choice.value;
     if (wantsToRemove) await removeVault(listedVault.id);
   }
 
@@ -94,7 +101,7 @@ export function useVaults() {
       return;
     }
 
-    await showError("This vault can't be removed from the list", answer.reason);
+    await showErrorDialog("This vault can't be removed from the list", answer.reason);
   }
 
   useEffect(() => {

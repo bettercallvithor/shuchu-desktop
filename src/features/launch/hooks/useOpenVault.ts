@@ -1,7 +1,7 @@
 import { error as logError } from "@tauri-apps/plugin-log";
 import { useRef } from "react";
 import { unexpectedReason } from "@/shared/answer";
-import { showError } from "@/shared/commands/showError";
+import { showErrorDialog } from "@/shared/commands/showErrorDialog";
 
 /**
  * Answers a function that opens a vault. Calls made while one is still running are ignored. When
@@ -27,7 +27,7 @@ export function useOpenVault(
     } catch (error) {
       // There is nowhere else to report that the log failed.
       logError(`Can't open a vault: ${error}`).catch(() => {});
-      await showError("Something went wrong", unexpectedReason);
+      await showErrorDialog("Something went wrong", unexpectedReason);
     } finally {
       opening.current = false;
     }

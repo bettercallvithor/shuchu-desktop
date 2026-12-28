@@ -36,7 +36,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(vault::CurrentVaultContext::default())
         .invoke_handler(tauri::generate_handler![
-            shared::commands::show_error,
+            shared::commands::show_error_dialog,
             shared::commands::show_yes_no_dialog,
             vault::list_vaults,
             vault::open_vault,

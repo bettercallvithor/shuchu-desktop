@@ -67,7 +67,7 @@ test("says that something went wrong when opening fails, and the next click work
   const { openCard, onVaultOpened } = renderPage(tryOpenVault);
 
   await userEvent.click(openCard);
-  const shown = rust.mock.calls.filter(([command]) => command === "show_error");
+  const shown = rust.mock.calls.filter(([command]) => command === "show_error_dialog");
   expect(shown).toHaveLength(1);
   expect(shown[0][1]).toMatchObject({
     title: "Something went wrong",

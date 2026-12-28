@@ -49,7 +49,7 @@ function fakeRust() {
     openVault: vi.fn((_args?: InvokeArgs): Answer<null, CantOpenVaultId> => success(null)),
     setUpVault: vi.fn((_args?: InvokeArgs): Answer<null, CantSetUpVault> => success(null)),
     removeFromList: vi.fn((_args?: InvokeArgs): Answer<null, CantRemoveFromList> => success(null)),
-    showError: vi.fn((_args?: InvokeArgs): Answer<boolean, never> => success(false)),
+    showErrorDialog: vi.fn((_args?: InvokeArgs): Answer<boolean, never> => success(false)),
     showYesNoDialog: vi.fn((_args?: InvokeArgs): Answer<boolean, never> => success(false)),
   };
   mockIPC((command, args) => {
@@ -58,7 +58,7 @@ function fakeRust() {
     if (command === "open_vault") return rust.openVault(args);
     if (command === "set_up_vault") return rust.setUpVault(args);
     if (command === "remove_from_list") return rust.removeFromList(args);
-    if (command === "show_error") return rust.showError(args);
+    if (command === "show_error_dialog") return rust.showErrorDialog(args);
     if (command === "show_yes_no_dialog") return rust.showYesNoDialog(args);
     return "0.1.0";
   });
@@ -95,7 +95,7 @@ test("sets up a folder from the picker only after a yes, and stays on the page u
   expect(rust.openVault).toHaveBeenCalledTimes(3);
   expect(rust.openVault).toHaveBeenLastCalledWith({ path: "/home/ana/Music" });
   expect(card).not.toBeInTheDocument();
-  expect(rust.showError).not.toHaveBeenCalled();
+  expect(rust.showErrorDialog).not.toHaveBeenCalled();
   expect(rust.listVaults).toHaveBeenCalledOnce();
 });
 
@@ -120,7 +120,7 @@ test("offers to remove a vault on the list that can't be opened", async () => {
 
   // Keep, with the vault's folder chosen in the picker.
   await userEvent.click(await screen.findByRole("button", { name: "Open another folder…" }));
-  expect(rust.showError).toHaveBeenCalledExactlyOnceWith({
+  expect(rust.showErrorDialog).toHaveBeenCalledExactlyOnceWith({
     title: "This folder can't be opened",
     text,
     buttons: ["Remove from list", "Keep"],
@@ -129,7 +129,7 @@ test("offers to remove a vault on the list that can't be opened", async () => {
   expect(rust.listVaults).toHaveBeenCalledOnce();
 
   // Remove from list, with the vault opened from the list.
-  rust.showError.mockReturnValueOnce(success(true));
+  rust.showErrorDialog.mockReturnValueOnce(success(true));
   rust.listVaults.mockReturnValueOnce(success([]));
   await userEvent.click(screen.getByRole("button", { name: "Open Studies" }));
   expect(await screen.findByRole("button", { name: /^Open an existing vault/ })).toBeVisible();
@@ -170,22 +170,50 @@ test.each([
 
   await userEvent.click(await screen.findByRole("button", { name: button }));
 
-  expect(rust.showError).toHaveBeenCalledExactlyOnceWith(message);
+  expect(rust.showErrorDialog).toHaveBeenCalledExactlyOnceWith(message);
   expect(rust.openVault).toHaveBeenCalledOnce();
+});
+
+test("sets nothing up when Tauri refuses to ask about it", async () => {
+  const rust = fakeRust();
+  rust.openVault.mockReturnValue(notAVault);
+  rust.showYesNoDialog.mockImplementation(refuse);
+  render(<App />);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Open another folder…" }));
+
+  expect(rust.showErrorDialog).toHaveBeenCalledExactlyOnceWith({
+    title: "Something went wrong",
+    text: "Shuchu couldn't do this. Try again.",
+  });
+  expect(rust.setUpVault).not.toHaveBeenCalled();
+});
+
+test("removes nothing when Tauri refuses to offer it", async () => {
+  const rust = fakeRust();
+  rust.openVault.mockReturnValue(failure(CantOpenVaultId.Damaged, "The vault is damaged."));
+  rust.showErrorDialog.mockImplementation(refuse);
+  render(<App />);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Open Studies" }));
+
+  expect(rust.showErrorDialog).toHaveBeenCalledOnce();
+  expect(rust.removeFromList).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Open Studies" })).toBeVisible();
 });
 
 test("says that a vault can't be removed, and keeps it on the page", async () => {
   const rust = fakeRust();
   const text = "Nothing in its folder changed. Try again.";
   rust.openVault.mockReturnValue(failure(CantOpenVaultId.Damaged, "The vault is damaged."));
-  rust.showError.mockReturnValueOnce(success(true));
+  rust.showErrorDialog.mockReturnValueOnce(success(true));
   rust.removeFromList.mockReturnValue(failure(CantRemoveFromList.CantRemove, text));
   render(<App />);
 
   await userEvent.click(await screen.findByRole("button", { name: "Open Studies" }));
 
-  expect(rust.showError).toHaveBeenCalledTimes(2);
-  expect(rust.showError).toHaveBeenLastCalledWith({
+  expect(rust.showErrorDialog).toHaveBeenCalledTimes(2);
+  expect(rust.showErrorDialog).toHaveBeenLastCalledWith({
     title: "This vault can't be removed from the list",
     text,
   });
@@ -202,13 +230,16 @@ test("says why no folder came from the picker, and the next click works", async 
   const button = await screen.findByRole("button", { name: "Open another folder…" });
 
   await userEvent.click(button);
-  expect(rust.showError).toHaveBeenLastCalledWith({
+  expect(rust.showErrorDialog).toHaveBeenLastCalledWith({
     title: "Something went wrong",
     text: "Shuchu couldn't do this. Try again.",
   });
 
   await userEvent.click(button);
-  expect(rust.showError).toHaveBeenLastCalledWith({ title: "This folder can't be opened", text });
+  expect(rust.showErrorDialog).toHaveBeenLastCalledWith({
+    title: "This folder can't be opened",
+    text,
+  });
 
   await userEvent.click(button);
   expect(await screen.findByText("Coming soon")).toBeVisible();
@@ -222,7 +253,7 @@ test("says that the list can't be read, on top of the first launch page", async 
   render(<App />);
 
   expect(await screen.findByRole("button", { name: /^Open an existing vault/ })).toBeVisible();
-  expect(rust.showError).toHaveBeenCalledExactlyOnceWith({
+  expect(rust.showErrorDialog).toHaveBeenCalledExactlyOnceWith({
     title: "Your list of vaults can't be read",
     text,
   });

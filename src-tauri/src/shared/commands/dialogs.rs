@@ -18,7 +18,7 @@ pub(crate) enum NoReasonId {}
 ///   choosing the second one. Without them, the message only has OK.
 /// - `window`: the window that the message is attached to.
 #[tauri::command]
-pub(crate) async fn show_error(
+pub(crate) async fn show_error_dialog(
     title: String,
     text: String,
     buttons: Option<(String, String)>,

@@ -7,8 +7,7 @@ const sharedTitles: Record<string, string | undefined> = {
 };
 
 /**
- * Shows the user why something failed, and answers whether they chose the first button. It's also
- * `false` when the message can't be shown.
+ * Shows the user why something failed. The answer's value says whether they chose the first button.
  *
  * @param title What failed. When the reason's ID is `unexpected`, the title is "Something went
  * wrong" instead.
@@ -16,16 +15,14 @@ const sharedTitles: Record<string, string | undefined> = {
  * @param buttons The texts of the first and the second button. Closing the message counts as
  * choosing the second one. Without them, the message only has OK.
  */
-export async function showError(
+export function showErrorDialog(
   title: string,
   reason: Reason<string>,
   buttons?: [first: string, second: string],
 ) {
-  const answer = await callCommand<boolean, never>("show_error", {
+  return callCommand<boolean, never>("show_error_dialog", {
     title: sharedTitles[reason.id] ?? title,
     text: reason.text,
     buttons,
   });
-
-  return answer.ok && answer.value;
 }
