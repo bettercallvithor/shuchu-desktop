@@ -4,10 +4,12 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::features::vault::{
-    domains::ListedVault, dtos::ListedVaultDto, repositories::VaultListRepository,
+    domains::ListedVault,
+    dtos::{CantListVaults, CantRemoveFromList, ListedVaultDto},
+    repositories::VaultListRepository,
 };
 
-/// Gives the vaults on the list, in order, or an empty list if it can't be read.
+/// Gives the vaults on the list, in order.
 ///
 /// # Arguments
 ///
@@ -17,13 +19,13 @@ use crate::features::vault::{
 pub(crate) fn list_vaults(
     home_folder: Option<&Path>,
     vault_list_repository: &impl VaultListRepository,
-) -> Vec<ListedVaultDto> {
-    let vault_list = vault_list_repository
-        .read()
-        .inspect_err(|error| log::error!("Can't read the list of vaults: {error}"))
-        .unwrap_or_default();
+) -> Result<Vec<ListedVaultDto>, CantListVaults> {
+    let vault_list = vault_list_repository.read().map_err(|error| {
+        log::error!("Can't read the list of vaults: {error}");
+        CantListVaults::CantReadList
+    })?;
 
-    vault_list
+    let vaults = vault_list
         .vaults
         .into_iter()
         .map(|listed_vault| {
@@ -39,7 +41,25 @@ pub(crate) fn list_vaults(
                 last_opened: listed_vault.last_opened,
             }
         })
-        .collect()
+        .collect();
+    Ok(vaults)
+}
+
+/// Removes the vault from the list.
+///
+/// # Arguments
+///
+/// - `id`: the ID of the vault to remove. The others stay on the list.
+/// - `vault_list_repository`: the saved list that the vault leaves. The vault's folder isn't
+///   touched.
+pub(crate) fn remove_from_list(
+    id: Uuid,
+    vault_list_repository: &impl VaultListRepository,
+) -> Result<(), CantRemoveFromList> {
+    vault_list_repository.delete(id).map_err(|error| {
+        log::error!("Can't remove the vault {id} from the list: {error}");
+        CantRemoveFromList::CantRemove
+    })
 }
 
 /// Adds the vault that was just opened to the list. Only logs what goes wrong.
@@ -59,19 +79,6 @@ pub(super) fn add_to_list(id: Uuid, path: &str, vault_list_repository: &impl Vau
     vault_list_repository
         .add(opened_vault)
         .unwrap_or_else(|error| log::error!("Can't add the vault {path} to the list: {error}"));
-}
-
-/// Removes the vault from the list. Only logs what goes wrong.
-///
-/// # Arguments
-///
-/// - `id`: the ID of the vault to remove. The others stay on the list.
-/// - `vault_list_repository`: the saved list that the vault leaves. The vault's folder isn't
-///   touched.
-pub(super) fn remove_from_list(id: Uuid, vault_list_repository: &impl VaultListRepository) {
-    vault_list_repository
-        .delete(id)
-        .unwrap_or_else(|error| log::error!("Can't remove the vault {id} from the list: {error}"));
 }
 
 /// The path as the user sees it, with `~` instead of the home folder.
@@ -117,23 +124,26 @@ mod tests {
                 ..Default::default()
             };
 
-            let vaults = list_vaults(Some(&home), &vault_list_repository);
+            let vaults = list_vaults(Some(&home), &vault_list_repository).unwrap();
             assert_eq!(vaults[0].name, name);
             assert_eq!(vaults[0].shown_path, shown_path);
 
-            let vaults_without_home = list_vaults(None, &vault_list_repository);
+            let vaults_without_home = list_vaults(None, &vault_list_repository).unwrap();
             assert_eq!(vaults_without_home[0].shown_path, full_path(&folder));
         }
     }
 
     #[test]
-    fn list_vaults_when_reading_fails_gives_an_empty_list() {
+    fn list_vaults_when_reading_fails_gives_the_reason() {
         let vault_list_repository = FakeVaultListRepository {
             read_error: Some(io::ErrorKind::PermissionDenied),
             ..Default::default()
         };
 
-        assert!(list_vaults(None, &vault_list_repository).is_empty());
+        assert_eq!(
+            list_vaults(None, &vault_list_repository).err(),
+            Some(CantListVaults::CantReadList)
+        );
     }
 
     #[test]
@@ -149,14 +159,20 @@ mod tests {
     }
 
     #[test]
-    fn remove_from_list_deletes_the_vault() {
-        let vault_list_repository = FakeVaultListRepository::default();
+    fn remove_from_list_deletes_the_vault_or_gives_the_reason() {
+        let mut vault_list_repository = FakeVaultListRepository::default();
         let id = Uuid::new_v4();
 
-        remove_from_list(id, &vault_list_repository);
+        assert_eq!(remove_from_list(id, &vault_list_repository), Ok(()));
         assert_eq!(
             vault_list_repository.change.take(),
             Some(ListChange::Deleted(id))
+        );
+
+        vault_list_repository.change_error = Some(io::ErrorKind::PermissionDenied);
+        assert_eq!(
+            remove_from_list(id, &vault_list_repository),
+            Err(CantRemoveFromList::CantRemove)
         );
     }
 }

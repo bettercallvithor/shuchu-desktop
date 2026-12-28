@@ -19,14 +19,11 @@ pub(crate) enum CantOpenVault {
     NoPermission,
     NotFound,
 
-    /// The folder's path isn't valid text, so it can't be saved.
-    PathIsNotText,
+    /// The folder isn't set up as a vault yet.
+    NotAVault,
 
     /// The folder is a vault, but what Shuchu saved about it isn't valid.
     Damaged,
-
-    /// The folder can be read, but not set up as a vault.
-    CantSetUp,
 
     /// Anything else, with the system's text.
     Other(String),

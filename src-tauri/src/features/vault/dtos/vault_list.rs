@@ -21,3 +21,17 @@ pub(crate) struct ListedVaultDto {
     #[serde(with = "time::serde::rfc3339")]
     pub(in crate::features::vault) last_opened: OffsetDateTime,
 }
+
+/// Why the vaults on the list can't be given. Its values are also the IDs that React gets.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum CantListVaults {
+    CantReadList,
+}
+
+/// Why a vault can't be removed from the list. Its values are also the IDs that React gets.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum CantRemoveFromList {
+    CantRemove,
+}

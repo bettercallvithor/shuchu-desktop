@@ -6,7 +6,7 @@ import Circle from "@/features/launch/components/Circle/Circle";
 import Footer from "@/features/launch/components/Footer/Footer";
 import Card from "@/shared/components/Card/Card";
 import styles from "@/features/launch/FirstLaunchPage.module.scss";
-import { useOpenVault } from "@/features/launch/useOpenVault";
+import { useOpenVault } from "@/features/launch/hooks/useOpenVault";
 
 type Props = {
   /**

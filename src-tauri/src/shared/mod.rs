@@ -1,4 +1,5 @@
-pub(crate) mod errors;
+pub(crate) mod answer;
+pub(crate) mod commands;
 
 // macOS sets the color in tauri.conf.json, and Linux can't change it.
 #[cfg(windows)]

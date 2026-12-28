@@ -4,7 +4,7 @@ import Footer from "@/features/launch/components/Footer/Footer";
 import VaultList, { type ListedVault } from "@/features/launch/components/VaultList/VaultList";
 import Button from "@/shared/components/Button/Button";
 import styles from "@/features/launch/YourVaultsPage.module.scss";
-import { useOpenVault } from "@/features/launch/useOpenVault";
+import { useOpenVault } from "@/features/launch/hooks/useOpenVault";
 
 type Props = {
   /** The vaults on the list. There is at least one, and the first is the last opened one. */

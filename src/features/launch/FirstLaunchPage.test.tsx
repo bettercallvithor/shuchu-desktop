@@ -48,19 +48,33 @@ test("ignores clicks while it waits, and reports the opened vault", async () => 
   await vi.waitFor(() => expect(onVaultOpened).toHaveBeenCalledOnce());
 });
 
-test("keeps the card working when no vault is opened or opening fails", async () => {
-  const rust = vi.fn((_command: string, _args?: InvokeArgs) => "0.2.0");
-  mockIPC(rust);
-  const tryOpenVault = vi.fn(async () => false).mockRejectedValueOnce(new Error("Rust failed"));
+test("keeps the card working when no vault is opened", async () => {
+  mockIPC(() => "0.2.0");
+  const tryOpenVault = vi.fn(async () => false);
   const { openCard, onVaultOpened } = renderPage(tryOpenVault);
 
   await userEvent.click(openCard);
   await userEvent.click(openCard);
-  await userEvent.click(openCard);
 
-  expect(tryOpenVault).toHaveBeenCalledTimes(3);
+  expect(tryOpenVault).toHaveBeenCalledTimes(2);
   expect(onVaultOpened).not.toHaveBeenCalled();
-  const logged = rust.mock.calls.filter(([command]) => command === "plugin:log|log");
-  expect(logged).toHaveLength(1);
-  expect(logged[0][1]).toMatchObject({ message: "Can't open a vault: Error: Rust failed" });
+});
+
+test("says that something went wrong when opening fails, and the next click works", async () => {
+  const rust = vi.fn((_command: string, _args?: InvokeArgs) => "0.2.0");
+  mockIPC(rust);
+  const tryOpenVault = vi.fn(async () => true).mockRejectedValueOnce(new Error("Rust failed"));
+  const { openCard, onVaultOpened } = renderPage(tryOpenVault);
+
+  await userEvent.click(openCard);
+  const shown = rust.mock.calls.filter(([command]) => command === "show_error_dialog");
+  expect(shown).toHaveLength(1);
+  expect(shown[0][1]).toMatchObject({
+    title: "Something went wrong",
+    text: "Shuchu couldn't do this. Try again.",
+  });
+
+  await userEvent.click(openCard);
+  expect(tryOpenVault).toHaveBeenCalledTimes(2);
+  expect(onVaultOpened).toHaveBeenCalledOnce();
 });

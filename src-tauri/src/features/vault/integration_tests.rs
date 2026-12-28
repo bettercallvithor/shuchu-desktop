@@ -1,5 +1,4 @@
 use std::{
-    cell::Cell,
     fs,
     path::{Path, PathBuf},
 };
@@ -12,54 +11,33 @@ use super::{
 };
 use crate::features::test_app::TestApp;
 
-/// What the user does while a folder opens.
-#[derive(PartialEq)]
-enum Answer {
-    /// Answers yes to the question.
-    Yes,
-
-    /// Answers nothing, because there should be no question.
-    NoQuestion,
-}
-
 impl TestApp {
-    /// Gives the folder of a new vault, set up and put on the list by the real service, as when the
-    /// user chooses an empty folder and answers yes.
+    /// Gives the folder of a new vault on the list. The real services set it up and then open it, as
+    /// when the user chooses an empty folder and says yes to using it as a vault.
     ///
     /// # Arguments
     ///
     /// - `name`: the name of the vault's folder, which tells it apart from the test's other vaults.
     pub(crate) fn create_vault(&self, name: &str) -> PathBuf {
         let folder = self.create_folder(name);
-        let opened = call_open_chosen_folder(self, &folder, Answer::Yes);
-        assert_eq!(opened, Ok(true));
+        services::set_up_vault_by_folder_path(folder.to_str().unwrap(), &FileVaultRepository)
+            .unwrap();
+        call_open_vault_by_folder_path_and_set_context(self, &folder).unwrap();
         folder
     }
 }
 
-/// Opens the folder as the command does, and answers whether it was opened. Fails the test if
-/// there is a question when there should be none, or none when there should be one.
-fn call_open_chosen_folder(
+/// Opens the folder as the command does.
+fn call_open_vault_by_folder_path_and_set_context(
     app: &TestApp,
     folder: &Path,
-    answer: Answer,
-) -> Result<bool, CantOpenVault> {
-    let asked = Cell::new(false);
-    let say_yes = || {
-        asked.set(true);
-        true
-    };
-
-    let opened = services::open_chosen_folder(
-        Some(folder.into()),
-        say_yes,
-        |_| say_yes(),
+) -> Result<(), CantOpenVault> {
+    services::open_vault_by_folder_path_and_set_context(
+        folder.to_str().unwrap(),
         &FileVaultRepository,
         &vault_list_repository(app),
         &CurrentVaultContext::default(),
-    );
-    assert_eq!(asked.get(), answer == Answer::Yes, "was there a question?");
-    opened
+    )
 }
 
 /// The folders of the vaults on the saved list, in order.
@@ -84,37 +62,43 @@ fn names_in(folder: &Path) -> Vec<String> {
 }
 
 #[test]
-fn open_chosen_folder_when_the_vault_was_just_set_up_opens_it_without_a_question() {
+fn open_vault_by_folder_path_and_set_context_when_the_vault_was_just_set_up_lists_it() {
     let app = TestApp::new();
     let studies = app.create_vault("studies");
-    assert_eq!(names_in(&studies), ["vault.json"]);
 
-    let opened = call_open_chosen_folder(&app, &studies, Answer::NoQuestion);
-    assert_eq!(opened, Ok(true));
+    assert_eq!(names_in(&studies), ["vault.json"]);
+    assert_eq!(listed_folders(&app), [studies]);
 }
 
 #[test]
-fn open_chosen_folder_when_the_folder_was_renamed_lists_it_once_with_its_new_path() {
+fn open_vault_by_folder_path_and_set_context_when_the_folder_was_renamed_lists_it_once_with_its_new_path()
+ {
     let app = TestApp::new();
     let music = app.create_vault("music");
     let songs = music.with_file_name("songs");
     fs::rename(&music, &songs).unwrap();
 
-    let opened = call_open_chosen_folder(&app, &songs, Answer::NoQuestion);
-    assert_eq!(opened, Ok(true));
+    let opened = call_open_vault_by_folder_path_and_set_context(&app, &songs);
+    assert_eq!(opened, Ok(()));
     assert_eq!(listed_folders(&app), [songs]);
 }
 
 #[test]
-fn open_chosen_folder_when_a_listed_vault_is_damaged_removes_it_only_from_the_list() {
+fn remove_from_list_when_the_vault_is_damaged_removes_it_only_from_the_list() {
     let app = TestApp::new();
     let studies = app.create_vault("studies");
     let music = app.create_vault("music");
     let music_file = music.join("vault.json");
     fs::write(&music_file, "damaged").unwrap();
 
-    let opened = call_open_chosen_folder(&app, &music, Answer::Yes);
-    assert_eq!(opened, Ok(false));
+    let opened = call_open_vault_by_folder_path_and_set_context(&app, &music);
+    assert_eq!(opened, Err(CantOpenVault::Damaged));
+
+    let vault_list_repository = vault_list_repository(&app);
+    let listed_vaults = services::list_vaults(None, &vault_list_repository).unwrap();
+    let listed_music = listed_vaults.iter().find(|vault| vault.name == "music");
+    let removed = services::remove_from_list(listed_music.unwrap().id, &vault_list_repository);
+    assert_eq!(removed, Ok(()));
     assert_eq!(listed_folders(&app), [studies]);
     assert_eq!(names_in(&music), ["vault.json"]);
     assert_eq!(fs::read_to_string(&music_file).unwrap(), "damaged");
