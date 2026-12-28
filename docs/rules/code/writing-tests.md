@@ -53,7 +53,7 @@ These rules apply to the tests of every feature. For where code goes, see [Code 
 - Test one situation in each test.
 - Reach each situation through the app's real workflow. Do by hand only what happens outside Shuchu, such as renaming a folder.
 - Don't put anything in a test that the app never uses, such as a file it doesn't read.
-- Start at the service. A command needs a window and the system's dialogs, so the test passes what the user would choose in them.
+- Start at the service. A command needs the running app, which the tests don't have.
 - Call the service through its module, `services::<function>`, so it's clear where the test starts. If a helper makes the call, name it `call_<function>`.
 - Only the place they work on can be fake, such as the folder.
 - Write them in the feature's `integration_tests.rs`, which can use the private layers.

@@ -121,5 +121,5 @@ Inside an `impl`, public functions also come before the private ones.
 - Give each repository a trait with only what the services use, so that a service's tests can use a fake one.
 - Answer everything a service needs to know in one repository call, instead of one call for each question. It's faster and takes less code.
 - A domain error only says what went wrong. It has no interface text.
-- Write the title and the text that the user reads in the feature's `commands/`, through `ErrorMessage`. Rewording or translating a message then never touches the domain.
+- Write the text of each reason in the feature's `commands/`, next to its ID, and the title and the buttons of the message in React. Rewording or translating a message then never touches the domain.
 - Give every reason its own text in the `match`, without `_`, so the compiler asks for one when a reason is added.

@@ -4,12 +4,12 @@ These rules apply to every feature. For how to write the code, see [Writing code
 
 ## Features and layers
 
-Each feature has its own folder on each side, with these layers:
+Each feature has its own folder on each side. The one in React is the UI, and the one in Rust has the other layers:
 
 | Layer or file | Its job |
 | --- | --- |
 | UI (React) | The interface |
-| `commands/` | The entry point: receives React's calls, uses the services and shows the system's dialogs and messages |
+| `commands/` | The entry point: receives React's calls, uses the services and opens the system's folder picker |
 | `services/` | The steps and rules of each action |
 | `repositories/` | The only place that reads or writes data |
 | `contexts/` | What is in use while the app runs, such as the opened vault. Only the features that need it have one |
@@ -32,6 +32,10 @@ src/features/<feature>/             # the UI layer
 ├── <Page>.tsx                      # the feature's main component
 ├── <Page>.module.scss
 ├── <Page>.test.tsx
+├── commands/
+│   └── <command>.ts                # one file for each Rust command the feature calls
+├── hooks/
+│   └── use<Name>.ts                # one file for each hook
 └── components/
     └── <Component>/                # one folder for each other component the feature uses
         ├── <Component>.tsx
@@ -43,11 +47,14 @@ src/features/<feature>/             # the UI layer
 
 - Features don't import each other. A component says what it needs in its props, and `App` passes it. `bun run lint` checks the imports.
 - Use React Context only when the same thing would pass through many components.
-- When a command gives `null`, it failed.
+- Only `callCommand`, from `src/shared/commands/callCommand.ts`, uses `invoke`. The function of each command only adds the command's name and types.
+- The IDs of a command's reasons are an enum in the file of the command's function, with the same names as in Rust. Never write them as texts where they're used.
+- The code that calls a command checks `ok`, decides by the reason's ID and never by its text, and shows each failure with `showError`, from `src/shared/commands/showError.ts`, unless it asks the user what to do next. TypeScript can't check that a failure is shown, so review does.
 
 ### Shared files
 
 - Put each shared component in its own folder, `src/shared/components/<Component>/`.
+- Put the hooks and commands that several features use in `src/shared/hooks/` and `src/shared/commands/`.
 - Put images in `src/assets/`, and shared styles in `src/styles/`.
 - Put shared Sass values and mixins in a file that starts with `_`, the Sass convention for files that only other Sass files load. When only one feature uses them, put the file in the feature's folder.
 
@@ -71,8 +78,8 @@ A **subject** is one thing that the feature works with, such as a course or the 
 ### Boundaries
 
 - Use Tauri only in `commands/`, `src-tauri/src/shared/` and `lib.rs`. A repository may also use it, but only to find the app's own folders.
-- Keep logic out of commands, because no test starts there. A command only shows dialogs, calls a service and gives back its answer.
-- When the next step depends on what the user chooses in a dialog, pass the dialog to the service as a function. The service decides when to show it and what to do with the answer.
+- Keep logic out of commands, because no test starts there. A command only opens a dialog, calls a service, or both, and gives back the answer.
+- When the next step depends on what the user chooses, React asks and then calls the command for that step. A service never shows a dialog.
 - Only `commands/` uses another feature, through its `mod.rs`, and passes the data to its own services. The compiler enforces the `mod.rs` part.
 - A feature never gives its domain types to another feature or to React. It offers a DTO instead: a plain struct with only the data the other side needs, in its `dtos/`. Other features get it through `mod.rs`.
 - Use between features goes one way. If a feature uses another, the other never uses it back.
@@ -97,10 +104,15 @@ A **subject** is one thing that the feature works with, such as a course or the 
 
 ### Dialogs and errors
 
-- Show errors with `or_show_error`, or with `show_error_with_buttons` when the user has a choice, both from `src-tauri/src/shared/errors.rs`. Commands never build an error message box themselves.
+- A command never shows a failure. React shows it with the `show_error` command, which is the same for every feature.
+- React also asks yes or no questions, with the `show_yes_no_dialog` command. Only the folder picker stays in the feature's command.
 - Make a command that uses a dialog `async`. A normal one freezes the window while the dialog is open, and the compiler doesn't check this.
-- Answer with an `Option` only when React needs to know that the command failed. Otherwise, log the error and give an empty answer, such as an empty list.
+- Every command gives an `Answer`, from `src-tauri/src/shared/answer.rs`: a value, or a reason with an ID for React and a text for the user.
+- A service that a command uses gives a `Result` with its own typed error and logs the exact problem, unless React asks the user what to do next. The command converts it with `.into()`. A service that only other services use doesn't need to.
+- The IDs are an enum without data, in the feature's `dtos/`. Write the ID and the text of each error together, in one `match` in `commands/`.
+- React gets the IDs in camelCase. No tool checks that its enums match the ones in Rust, so review does.
 
 ### Shared files
 
 - Put code in `src-tauri/src/shared/` only when several features use it. Everything else stays in its feature.
+- Every command is in a `commands/` folder. Put one that several features use in `src-tauri/src/shared/commands/`.

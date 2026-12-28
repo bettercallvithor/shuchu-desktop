@@ -36,8 +36,13 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(vault::CurrentVaultContext::default())
         .invoke_handler(tauri::generate_handler![
+            shared::commands::show_error,
+            shared::commands::show_yes_no_dialog,
             vault::list_vaults,
-            vault::try_open_vault
+            vault::open_vault,
+            vault::pick_folder,
+            vault::remove_from_list,
+            vault::set_up_vault
         ])
         .setup(|app| {
             // The window starts hidden, so the title bar never shows in another color first.
