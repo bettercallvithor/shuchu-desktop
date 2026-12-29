@@ -9,6 +9,7 @@ import { showErrorDialog } from "@/shared/commands/showErrorDialog";
 import { showYesNoDialog } from "@/shared/commands/showYesNoDialog";
 
 const cantOpenTitle = "This folder can't be opened";
+const cantRemoveTitle = "This vault can't be removed from the list";
 
 /**
  * Loads the list of vaults when the app starts, and gives:
@@ -17,6 +18,8 @@ const cantOpenTitle = "This folder can't be opened";
  *   never flashes.
  * - `tryOpenVault`: opens the vault with this path, or a folder that the user chooses when there is
  *   no path. It answers whether a vault was opened, after the user closes any dialog.
+ * - `tryRemoveVault`: asks whether to remove this vault from the list, and removes it after a yes.
+ *   It answers whether the vault was removed, after the user closes any dialog.
  */
 export function useVaults() {
   const [vaults, setVaults] = useState<ListedVault[]>();
@@ -94,19 +97,37 @@ export function useVaults() {
     if (wantsToRemove) await removeVault(listedVault.id);
   }
 
+  async function tryRemoveVault(vault: ListedVault) {
+    const question = await showYesNoDialog(
+      "Shuchu",
+      `Remove "${vault.name}" from the list?\n\nNothing in its folder changes. Open the folder again to bring it back.`,
+    );
+    if (!question.ok) {
+      await showErrorDialog(cantRemoveTitle, question.reason);
+      return false;
+    }
+
+    const wantsToRemove = question.value;
+    if (!wantsToRemove) return false;
+
+    return removeVault(vault.id);
+  }
+
+  /** Removes the vault without asking, and answers whether it was removed. */
   async function removeVault(id: string) {
     const answer = await removeFromList(id);
     if (answer.ok) {
       await loadVaults();
-      return;
+      return true;
     }
 
-    await showErrorDialog("This vault can't be removed from the list", answer.reason);
+    await showErrorDialog(cantRemoveTitle, answer.reason);
+    return false;
   }
 
   useEffect(() => {
     loadVaults();
   }, []);
 
-  return { vaults, tryOpenVault };
+  return { vaults, tryOpenVault, tryRemoveVault };
 }

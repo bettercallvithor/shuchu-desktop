@@ -18,6 +18,13 @@ const studies: ListedVault = {
   shownPath: "~/Studies",
   lastOpened: "2026-12-25T14:30:00Z",
 };
+const music: ListedVault = {
+  id: "b81d5f07-2c6e-4f39-a0d4-91e3c75a6d28",
+  name: "Music",
+  path: "/home/ana/Music",
+  shownPath: "~/Music",
+  lastOpened: "2026-12-20T09:15:00Z",
+};
 
 /** The answer of a command that worked. */
 function success<Value>(value: Value): Answer<Value, never> {
@@ -109,6 +116,28 @@ test("opens a vault from the list", async () => {
   expect(rust.openVault).toHaveBeenCalledExactlyOnceWith({ path: studies.path });
   expect(rust.pickFolder).not.toHaveBeenCalled();
   expect(rust.showYesNoDialog).not.toHaveBeenCalled();
+});
+
+test("removes the last opened vault only after a yes, and puts the next one in its place", async () => {
+  const rust = fakeRust();
+  rust.listVaults.mockReturnValueOnce(success([studies, music]));
+  render(<App />);
+  const removeButton = await screen.findByRole("button", { name: "Remove Studies from the list" });
+
+  await userEvent.click(removeButton); // Says no.
+  expect(rust.showYesNoDialog).toHaveBeenCalledExactlyOnceWith({
+    title: "Shuchu",
+    text: 'Remove "Studies" from the list?\n\nNothing in its folder changes. Open the folder again to bring it back.',
+  });
+  expect(rust.removeFromList).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Open Studies" })).toBeVisible();
+
+  rust.showYesNoDialog.mockReturnValueOnce(success(true));
+  rust.listVaults.mockReturnValueOnce(success([music]));
+  await userEvent.click(removeButton);
+  expect(await screen.findByRole("button", { name: "Open Music" })).toBeVisible();
+  expect(rust.removeFromList).toHaveBeenCalledExactlyOnceWith({ id: studies.id });
+  expect(screen.queryByText("Studies")).not.toBeInTheDocument();
 });
 
 test("offers to remove a vault on the list that can't be opened", async () => {

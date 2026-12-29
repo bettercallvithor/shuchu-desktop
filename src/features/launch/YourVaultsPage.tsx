@@ -5,6 +5,7 @@ import VaultList, { type ListedVault } from "@/features/launch/components/VaultL
 import Button from "@/shared/components/Button/Button";
 import styles from "@/features/launch/YourVaultsPage.module.scss";
 import { useOpenVault } from "@/features/launch/hooks/useOpenVault";
+import { useActionLock } from "@/shared/hooks/useActionLock";
 
 type Props = {
   /** The vaults on the list. There is at least one, and the first is the last opened one. */
@@ -18,11 +19,20 @@ type Props = {
   tryOpenVault: (path?: string) => Promise<boolean>;
   /** Called after `tryOpenVault` answers that a vault was opened. */
   onVaultOpened: () => void;
+  /**
+   * Gets the vault that the user wants to remove from the list. Answers whether it was removed. It
+   * isn't when the user says no, or when it can't be removed.
+   */
+  tryRemoveVault: (vault: ListedVault) => Promise<boolean>;
 };
 
-/** Shows the vaults that Shuchu knows, and opens one of them or another folder. */
-function YourVaultsPage({ vaults, tryOpenVault, onVaultOpened }: Props) {
+/** Shows the vaults that Shuchu knows, opens one of them or another folder, and removes them. */
+function YourVaultsPage({ vaults, tryOpenVault, onVaultOpened, tryRemoveVault }: Props) {
   const openVault = useOpenVault(tryOpenVault, onVaultOpened);
+  const runLocked = useActionLock();
+
+  const open = (path?: string) => runLocked(() => openVault(path));
+  const remove = (vault: ListedVault) => runLocked(() => tryRemoveVault(vault));
 
   return (
     <div className={styles.page}>
@@ -34,10 +44,10 @@ function YourVaultsPage({ vaults, tryOpenVault, onVaultOpened }: Props) {
         </div>
 
         <div>
-          <VaultList vaults={vaults} onOpen={openVault} />
+          <VaultList vaults={vaults} onOpen={open} onRemove={remove} />
           <div className={styles.buttons}>
             <Button icon={FolderPlus} label="Create a new vault" />
-            <Button icon={FolderInput} label="Open another folder…" onClick={() => openVault()} />
+            <Button icon={FolderInput} label="Open another folder…" onClick={() => open()} />
           </div>
         </div>
       </main>

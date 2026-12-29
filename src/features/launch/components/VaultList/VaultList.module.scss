@@ -5,6 +5,8 @@ $edge-space: 4px;
 $list-radius: 8px;
 $list-border-width: 1px;
 $scrollbar-width: 10px;
+$remove-button-size: 28px;
+$remove-button-right: 9px;
 
 .vaultList {
   --list-background: #fbf8f1;
@@ -15,6 +17,8 @@ $scrollbar-width: 10px;
   --open-hover: #fbf8f1;
   --open-pressed: #eae3d5;
   --open-arrow: #c8372d;
+  --remove-icon: #7a7468;
+  --last-opened-remove-icon: #a89f8a;
 
   display: flex;
   flex-direction: column;
@@ -52,9 +56,9 @@ $scrollbar-width: 10px;
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   height: 86px;
-  padding: 0 20px;
+  padding: 0 13px 0 20px;
   border-radius: 8px;
   background: var(--color-ink);
   box-shadow: var(--last-opened-shadow);
@@ -165,8 +169,33 @@ $scrollbar-width: 10px;
   }
 }
 
-/* Always keeps the space of the scrollbar, so the rows have the same width with
-   and without it. */
+.removeButton {
+  display: grid;
+  padding: ($remove-button-size - 14px) * 0.5;
+  border: none;
+  background: none;
+  color: var(--remove-icon);
+  cursor: pointer;
+
+  .lastOpened & {
+    color: var(--last-opened-remove-icon);
+  }
+
+  .otherVaults & {
+    grid-area: 1 / 2;
+    margin-right: $remove-button-right;
+  }
+
+  /* Keeps the X next to the text in the first and the last row, which are taller. */
+  li:first-child > & {
+    margin-top: $edge-space;
+  }
+
+  li:last-child > & {
+    margin-bottom: $edge-space;
+  }
+}
+
 .otherVaults {
   margin: 0;
   padding: 0;
@@ -176,6 +205,13 @@ $scrollbar-width: 10px;
   scrollbar-gutter: stable;
   background: var(--list-background);
   list-style: none;
+
+  /* The row fills both columns, and the X goes over its right side. */
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
 
   &::-webkit-scrollbar {
     width: $scrollbar-width;
@@ -189,12 +225,12 @@ $scrollbar-width: 10px;
 }
 
 .row {
+  grid-area: 1 / 1 / 2 / 3;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   width: 100%;
-  /* Makes the row 55px tall, with its text and its line. */
-  padding: $row-padding 16px;
+  padding: $row-padding (16px + $remove-button-size + $remove-button-right) $row-padding 16px;
   border: none;
   border-bottom: 1px solid var(--row-line);
   background: none;

@@ -59,6 +59,20 @@ What the user sees when they start Shuchu. There are two start pages:
 1. The user clicks **Open** on the last opened vault, or any vault in the list. Until it opens or fails to open, other clicks do nothing.
 2. The vault opens in the same way as a folder chosen in [Open a folder](#open-a-folder), without the folder picker. If its folder isn't set up as a vault anymore, Shuchu asks the same question.
 
+## Remove a vault from the list
+
+1. The user clicks the X of the last opened vault, or of any vault in the list. The vault doesn't open.
+2. Shuchu asks for confirmation, in a message with the buttons **Yes** and **No**:
+   - **Yes**: the vault leaves the list, and nothing in its folder changes.
+   - **No**: the vault stays on the list, and the text in the search field stays the same. Closing the message does the same.
+
+- When the user removes the last opened vault, the next most recently opened one takes its place.
+- When the user removes the only vault, Shuchu shows the first launch page.
+- When the user removes a vault during a search, the search field is cleared, and the page shows all the other vaults.
+- When the user opens the folder of a removed vault again, it opens without a question and goes back to the top of the list.
+- The X does nothing while a vault opens, and no vault opens while one is being removed.
+- Screen readers say what the X does and the name of its vault.
+
 ## Open a folder
 
 1. The user clicks **Open an existing vault** on the first launch page, or **Open another folder…** on the "Your vaults" page, and the system's folder picker opens. Clicking again while the picker is open does nothing.
@@ -86,7 +100,7 @@ What the user sees when they start Shuchu. There are two start pages:
   - "This folder can't be used as a vault.", when Shuchu can't set the folder up after a **Yes**, such as a read-only one. The user stays on the same page.
   - The system's own text, for anything else.
 - **A vault on the list can't be opened:** the message gives the reason in the same way, with two buttons. It also has them when the user chose the vault's folder in the folder picker, but not when the folder can't be set up.
-  - **Remove from list**: the vault leaves the list, and nothing in its folder changes. If it was the only one, Shuchu shows the first launch page.
+  - **Remove from list**: the vault leaves the list without another question, and nothing in its folder changes. If it was the only one, Shuchu shows the first launch page.
   - **Keep**: the vault stays on the list. Closing the message does the same.
 - **The list of vaults can't be read:** Shuchu shows the first launch page and, on top of it, a system message titled **Your list of vaults can't be read**. It says "Your vaults and their files aren't affected. Open a vault from its folder to put it on the list again." Opening a vault puts it on the list again.
 - **A vault can't be removed from the list:** a system message titled **This vault can't be removed from the list** says "Nothing in its folder changed. Try again." The vault stays on the list.

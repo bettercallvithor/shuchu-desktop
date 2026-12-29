@@ -1,7 +1,4 @@
-import { error as logError } from "@tauri-apps/plugin-log";
-import { useRef } from "react";
-import { unexpectedReason } from "@/shared/answer";
-import { showErrorDialog } from "@/shared/commands/showErrorDialog";
+import { useActionLock } from "@/shared/hooks/useActionLock";
 
 /**
  * Answers a function that opens a vault. Calls made while one is still running are ignored. When
@@ -15,21 +12,11 @@ export function useOpenVault(
   tryOpenVault: (path?: string) => Promise<boolean>,
   onVaultOpened: () => void,
 ) {
-  const opening = useRef(false);
+  const runLocked = useActionLock();
 
-  return async (path?: string) => {
-    // Not `disabled`, which would change the card's look and take its focus away.
-    if (opening.current) return;
-    opening.current = true;
-    try {
+  return (path?: string) =>
+    runLocked(async () => {
       const vaultOpened = await tryOpenVault(path);
       if (vaultOpened) onVaultOpened();
-    } catch (error) {
-      // There is nowhere else to report that the log failed.
-      logError(`Can't open a vault: ${error}`).catch(() => {});
-      await showErrorDialog("Something went wrong", unexpectedReason);
-    } finally {
-      opening.current = false;
-    }
-  };
+    });
 }
