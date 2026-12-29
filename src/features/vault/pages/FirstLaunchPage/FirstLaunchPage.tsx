@@ -6,23 +6,19 @@ import Circle from "@/features/vault/components/Circle/Circle";
 import Footer from "@/features/vault/components/Footer/Footer";
 import Card from "@/shared/components/Card/Card";
 import styles from "@/features/vault/pages/FirstLaunchPage/FirstLaunchPage.module.scss";
-import { useOpenVault } from "@/features/vault/hooks/useOpenVault";
 
 type Props = {
+  /** Lets the user choose a folder and opens it as a vault. */
+  openVault: () => void;
   /**
-   * Called when the user chooses to open an existing vault. The system's folder picker opens, so
-   * they can choose its folder. Answers whether a vault was opened. It isn't when the user cancels
-   * the picker or says no to setting the folder up, or when the folder can't be opened.
+   * Lets the user choose a folder and opens it as a vault. When it isn't one, it is set up first,
+   * without a question.
    */
-  tryOpenVault: () => Promise<boolean>;
-  /** Called after `tryOpenVault` answers that a vault was opened. */
-  onVaultOpened: () => void;
+  createVault: () => void;
 };
 
 /** Introduces Shuchu and the ways to start. */
-function FirstLaunchPage({ tryOpenVault, onVaultOpened }: Props) {
-  const openVault = useOpenVault(tryOpenVault, onVaultOpened);
-
+function FirstLaunchPage({ openVault, createVault }: Props) {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
@@ -38,6 +34,7 @@ function FirstLaunchPage({ tryOpenVault, onVaultOpened }: Props) {
               icon={FolderPlus}
               title="Create a new vault"
               description="Choose an empty folder and Shuchu sets it up for you."
+              onClick={createVault}
             />
             <Card
               variant="secondary"

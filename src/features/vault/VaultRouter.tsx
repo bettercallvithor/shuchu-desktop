@@ -1,4 +1,3 @@
-import { useState } from "react";
 import FirstLaunchPage from "@/features/vault/pages/FirstLaunchPage/FirstLaunchPage";
 import YourVaultsPage from "@/features/vault/pages/YourVaultsPage/YourVaultsPage";
 import VaultPage from "@/features/vault/pages/VaultPage/VaultPage";
@@ -9,23 +8,20 @@ import { useVaults } from "@/features/vault/hooks/useVaults";
  * vault's page after one is opened.
  */
 function VaultRouter() {
-  const { vaults, tryOpenVault, tryRemoveVault } = useVaults();
-  const [vaultOpened, setVaultOpened] = useState(false);
-
-  const showVault = () => setVaultOpened(true);
+  const { vaults, vaultOpened, openVault, createVault, removeVault } = useVaults();
 
   if (vaultOpened) return <VaultPage />;
   if (!vaults) return null; // Only when the app starts, until Rust answers.
   if (vaults.length === 0) {
-    return <FirstLaunchPage tryOpenVault={tryOpenVault} onVaultOpened={showVault} />;
+    return <FirstLaunchPage openVault={openVault} createVault={createVault} />;
   }
   
   return (
     <YourVaultsPage
       vaults={vaults}
-      tryOpenVault={tryOpenVault}
-      onVaultOpened={showVault}
-      tryRemoveVault={tryRemoveVault}
+      openVault={openVault}
+      createVault={createVault}
+      removeVault={removeVault}
     />
   );
 }
