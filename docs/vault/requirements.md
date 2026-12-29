@@ -1,6 +1,6 @@
-# Launch
+# Vaults
 
-What the user sees when they start Shuchu. There are two start pages:
+This is where the user opens their vaults and manages the ones on the list. It's the first thing they see when they start Shuchu. There are two start pages:
 
 - The first launch page is for a user without vaults. It introduces the app, explains what a vault is and shows the two ways to start: creating a vault or opening one they already have.
 - The "Your vaults" page is for a user who already opened a vault. Shuchu remembers their vaults, so they can open one without looking for its folder each time.

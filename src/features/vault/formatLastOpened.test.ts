@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatLastOpened } from "@/features/launch/formatLastOpened";
+import { formatLastOpened } from "@/features/vault/formatLastOpened";
 
 test("says today, the day, or the day with its year when it's another one", () => {
   // Local times, so the test passes in any time zone.

@@ -31,7 +31,7 @@ These rules apply to the tests of every feature. For where code goes, see [Code 
 
 - Write them in `src/App.integration.test.tsx`: show the whole `App` and use it as the user does, with clicks and the keyboard.
 - Fake only Rust's answers, with `mockIPC`. All the features are real.
-- Write one test for each path that crosses features, such as opening a vault, and check what the user sees at each step.
+- Write one test for each path that crosses features or pages, such as opening a vault, and check what the user sees at each step.
 - Leave the details of a component or page to its unit test.
 
 ## Rust

@@ -1,22 +1,11 @@
 import { useState } from "react";
 import Fuse from "fuse.js";
 import { ArrowRight, Search, X } from "lucide-react";
-import styles from "@/features/launch/components/VaultList/VaultList.module.scss";
-import { formatLastOpened } from "@/features/launch/formatLastOpened";
+import styles from "@/features/vault/components/VaultList/VaultList.module.scss";
+import { formatLastOpened } from "@/features/vault/formatLastOpened";
+import type { ListedVault } from "@/features/vault/commands/listVaults";
 import Badge from "@/shared/components/Badge/Badge";
 import TextField from "@/shared/components/TextField/TextField";
-
-/** A vault that Shuchu knows, as Rust sends it. */
-export type ListedVault = {
-  id: string;
-  name: string;
-  /** The full path, which opens the vault. */
-  path: string;
-  /** The path as the user sees and searches it, with `~` for the home folder. */
-  shownPath: string;
-  /** RFC 3339 text, in UTC. */
-  lastOpened: string;
-};
 
 type Props = {
   /** The vaults to show and search. There is at least one, and the first is the last opened one. */

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
-import styles from "@/features/launch/components/Footer/Footer.module.scss";
+import styles from "@/features/vault/components/Footer/Footer.module.scss";
 
 /** Says that Shuchu is free and open source, followed by the app's version when it can be read. */
 function Footer() {
