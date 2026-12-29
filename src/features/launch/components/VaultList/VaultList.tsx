@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Fuse from "fuse.js";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import styles from "@/features/launch/components/VaultList/VaultList.module.scss";
 import { formatLastOpened } from "@/features/launch/formatLastOpened";
 import Badge from "@/shared/components/Badge/Badge";
@@ -23,18 +23,39 @@ type Props = {
   vaults: ListedVault[];
   /** Gets the path of the vault that the user opens. */
   onOpen: (path: string) => void;
+  /**
+   * Gets the vault whose X the user clicks. Answers whether it was removed, or `undefined` when the
+   * click was ignored.
+   */
+  onRemove: (vault: ListedVault) => Promise<boolean | undefined>;
 };
 
 /**
  * The vaults that Shuchu knows. The last opened one always shows. During a search, the list looks
  * as if the others that match were the only ones.
  */
-function VaultList({ vaults, onOpen }: Props) {
+function VaultList({ vaults, onOpen, onRemove }: Props) {
   const [search, setSearch] = useState("");
 
   const now = new Date();
   const [lastOpened, ...otherVaults] = vaults;
   const matchingVaults = search ? findVaults(otherVaults, search) : otherVaults;
+
+  async function removeVault(vault: ListedVault) {
+    const wasRemoved = await onRemove(vault);
+    if (wasRemoved) setSearch("");
+  }
+
+  const renderRemoveButton = (vault: ListedVault) => (
+    <button
+      type="button"
+      className={styles.removeButton}
+      aria-label={`Remove ${vault.name} from the list`}
+      onClick={() => removeVault(vault)}
+    >
+      <X size={14} strokeWidth={1.6} nonScalingStroke />
+    </button>
+  );
 
   return (
     <div className={styles.vaultList}>
@@ -71,6 +92,7 @@ function VaultList({ vaults, onOpen }: Props) {
           Open
           <ArrowRight size={14} strokeWidth={1.6} nonScalingStroke />
         </button>
+        {renderRemoveButton(lastOpened)}
       </div>
 
       {matchingVaults.length > 0 && (
@@ -83,6 +105,7 @@ function VaultList({ vaults, onOpen }: Props) {
                 <span className={styles.path}>{vault.shownPath}</span>
                 <span className={styles.date}>{formatLastOpened(vault.lastOpened, now)}</span>
               </button>
+              {renderRemoveButton(vault)}
             </li>
           ))}
         </ul>

@@ -9,7 +9,7 @@ import { useVaults } from "@/features/vault/hooks/useVaults";
  * vault's page after one is opened.
  */
 function App() {
-  const { vaults, tryOpenVault } = useVaults();
+  const { vaults, tryOpenVault, tryRemoveVault } = useVaults();
   const [vaultOpened, setVaultOpened] = useState(false);
 
   const showVault = () => setVaultOpened(true);
@@ -19,7 +19,14 @@ function App() {
   if (vaults.length === 0) {
     return <FirstLaunchPage tryOpenVault={tryOpenVault} onVaultOpened={showVault} />;
   }
-  return <YourVaultsPage vaults={vaults} tryOpenVault={tryOpenVault} onVaultOpened={showVault} />;
+  return (
+    <YourVaultsPage
+      vaults={vaults}
+      tryOpenVault={tryOpenVault}
+      onVaultOpened={showVault}
+      tryRemoveVault={tryRemoveVault}
+    />
+  );
 }
 
 export default App;

@@ -25,9 +25,10 @@ const music: ListedVault = {
   lastOpened: new Date(2025, 10, 2).toISOString(),
 };
 
-function renderList(vaults: ListedVault[]) {
+/** Renders the list, and gives its `onOpen`. Without an `onRemove`, no vault is ever removed. */
+function renderList(vaults: ListedVault[], onRemove = vi.fn(async () => false)) {
   const onOpen = vi.fn();
-  render(<VaultList vaults={vaults} onOpen={onOpen} />);
+  render(<VaultList vaults={vaults} onOpen={onOpen} onRemove={onRemove} />);
   return onOpen;
 }
 
@@ -44,7 +45,7 @@ test("shows the last opened vault, and the others in a list", () => {
   expect(screen.getByText("~\\Studies")).toBeVisible();
   expect(screen.getByText("· today")).toBeVisible();
 
-  const [first, second] = within(screen.getByRole("list")).getAllByRole("button");
+  const [first, second] = within(screen.getByRole("list")).getAllByRole("listitem");
   expect(within(first).getByText("Languages")).toBeVisible();
   expect(within(first).getByText("~\\School\\Languages")).toBeVisible();
   expect(within(first).getByText("Dec 9, 2025")).toBeVisible();
@@ -129,4 +130,29 @@ test("opens a vault from the list with a click and with the keyboard", async () 
     ["C:\\Users\\ana\\School\\Languages"],
     ["C:\\Users\\ana\\School\\Languages"],
   ]);
+});
+
+test("gives the vault of each X to remove, without opening it", async () => {
+  const onRemove = vi.fn(async () => false);
+  const onOpen = renderList([studies, languages, music], onRemove);
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove Studies from the list" }));
+  await userEvent.click(screen.getByRole("button", { name: "Remove Music from the list" }));
+
+  expect(onRemove.mock.calls).toEqual([[studies], [music]]);
+  expect(onOpen).not.toHaveBeenCalled();
+});
+
+test("clears the search only when the vault is removed", async () => {
+  const onRemove = vi.fn(async () => false).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  renderList([studies, languages, music], onRemove);
+  await searchFor("lang");
+  const removeButton = screen.getByRole("button", { name: "Remove Languages from the list" });
+
+  await userEvent.click(removeButton);
+  expect(screen.getByRole("textbox")).toHaveValue("lang");
+
+  await userEvent.click(removeButton);
+  expect(screen.getByRole("textbox")).toHaveValue("");
+  expect(screen.getByText("Music")).toBeVisible();
 });

@@ -5,19 +5,28 @@ import { expect, test, vi } from "vitest";
 import YourVaultsPage from "@/features/launch/YourVaultsPage";
 import type { ListedVault } from "@/features/launch/components/VaultList/VaultList";
 
-/** Renders the page with one vault, and gives what takes the place of App's `tryOpenVault`. */
+const studies: ListedVault = {
+  id: "1",
+  name: "Studies",
+  path: "/home/ana/Studies",
+  shownPath: "~/Studies",
+  lastOpened: "2026-12-25T14:30:00Z",
+};
+
+/** Renders the page with one vault, and gives what takes the place of App's functions. */
 function renderPage() {
   mockIPC(() => "0.2.0");
-  const studies: ListedVault = {
-    id: "1",
-    name: "Studies",
-    path: "/home/ana/Studies",
-    shownPath: "~/Studies",
-    lastOpened: "2026-12-25T14:30:00Z",
-  };
   const tryOpenVault = vi.fn(async () => false);
-  render(<YourVaultsPage vaults={[studies]} tryOpenVault={tryOpenVault} onVaultOpened={vi.fn()} />);
-  return tryOpenVault;
+  const tryRemoveVault = vi.fn(async () => false);
+  render(
+    <YourVaultsPage
+      vaults={[studies]}
+      tryOpenVault={tryOpenVault}
+      onVaultOpened={vi.fn()}
+      tryRemoveVault={tryRemoveVault}
+    />,
+  );
+  return { tryOpenVault, tryRemoveVault };
 }
 
 test("shows the logo, the page's text, the vaults, both buttons and the footer", () => {
@@ -33,7 +42,7 @@ test("shows the logo, the page's text, the vaults, both buttons and the footer",
 });
 
 test("opens a vault by its path", async () => {
-  const tryOpenVault = renderPage();
+  const { tryOpenVault } = renderPage();
 
   await userEvent.click(screen.getByRole("button", { name: "Open Studies" }));
 
@@ -41,9 +50,35 @@ test("opens a vault by its path", async () => {
 });
 
 test("opens another folder without a path", async () => {
-  const tryOpenVault = renderPage();
+  const { tryOpenVault } = renderPage();
 
   await userEvent.click(screen.getByRole("button", { name: "Open another folder…" }));
 
   expect(tryOpenVault).toHaveBeenCalledExactlyOnceWith(undefined);
+});
+
+test("removes no vault while one opens, and opens none while one is removed", async () => {
+  const { tryOpenVault, tryRemoveVault } = renderPage();
+  const openButton = screen.getByRole("button", { name: "Open Studies" });
+  const openFolderButton = screen.getByRole("button", { name: "Open another folder…" });
+  const removeButton = screen.getByRole("button", { name: "Remove Studies from the list" });
+  let failToOpen = () => {};
+  tryOpenVault.mockReturnValueOnce(
+    new Promise((resolve) => {
+      failToOpen = () => resolve(false);
+    }),
+  );
+  tryRemoveVault.mockReturnValueOnce(new Promise(() => {})); // Never ends.
+
+  await userEvent.click(openFolderButton);
+  await userEvent.click(removeButton);
+  expect(tryRemoveVault).not.toHaveBeenCalled();
+
+  failToOpen();
+  await userEvent.click(removeButton);
+  expect(tryRemoveVault).toHaveBeenCalledExactlyOnceWith(studies);
+
+  await userEvent.click(openButton);
+  await userEvent.click(openFolderButton);
+  expect(tryOpenVault).toHaveBeenCalledOnce();
 });
