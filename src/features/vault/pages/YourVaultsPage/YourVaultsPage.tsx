@@ -1,10 +1,11 @@
 import { FolderInput, FolderPlus } from "lucide-react";
-import BrandLogo from "@/features/launch/components/BrandLogo/BrandLogo";
-import Footer from "@/features/launch/components/Footer/Footer";
-import VaultList, { type ListedVault } from "@/features/launch/components/VaultList/VaultList";
+import BrandLogo from "@/features/vault/components/BrandLogo/BrandLogo";
+import Footer from "@/features/vault/components/Footer/Footer";
+import VaultList from "@/features/vault/components/VaultList/VaultList";
+import type { ListedVault } from "@/features/vault/commands/listVaults";
 import Button from "@/shared/components/Button/Button";
-import styles from "@/features/launch/YourVaultsPage.module.scss";
-import { useOpenVault } from "@/features/launch/hooks/useOpenVault";
+import styles from "@/features/vault/pages/YourVaultsPage/YourVaultsPage.module.scss";
+import { useOpenVault } from "@/features/vault/hooks/useOpenVault";
 import { useActionLock } from "@/shared/hooks/useActionLock";
 
 type Props = {

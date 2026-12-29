@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import BrandLogo from "@/features/launch/components/BrandLogo/BrandLogo";
+import BrandLogo from "@/features/vault/components/BrandLogo/BrandLogo";
 
 test("shows the logo as the heading, the BETA badge and the tagline", () => {
   const { container } = render(<BrandLogo size="large" />);

@@ -1,7 +1,7 @@
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import Footer from "@/features/launch/components/Footer/Footer";
+import Footer from "@/features/vault/components/Footer/Footer";
 
 test("shows the app's version", async () => {
   mockIPC(() => "0.2.0");

@@ -1,5 +1,5 @@
-import logo from "@/assets/launch/logo.svg";
-import styles from "@/features/launch/components/BrandLogo/BrandLogo.module.scss";
+import logo from "@/assets/vault/logo.svg";
+import styles from "@/features/vault/components/BrandLogo/BrandLogo.module.scss";
 import Badge from "@/shared/components/Badge/Badge";
 
 type Props = {

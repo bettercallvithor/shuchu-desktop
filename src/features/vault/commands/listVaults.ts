@@ -4,8 +4,11 @@ import { callCommand } from "@/shared/commands/callCommand";
 export type ListedVault = {
   id: string;
   name: string;
+  /** The full path, which opens the vault. */
   path: string;
+  /** The path as the user sees and searches it, with `~` for the home folder. */
   shownPath: string;
+  /** RFC 3339 text, in UTC. */
   lastOpened: string;
 };
 

@@ -3,9 +3,9 @@ import { mockIPC } from "@tauri-apps/api/mocks";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import FirstLaunchPage from "@/features/launch/FirstLaunchPage";
+import FirstLaunchPage from "@/features/vault/pages/FirstLaunchPage/FirstLaunchPage";
 
-/** Renders the page, with `tryOpenVault` in place of the function that App passes. */
+/** Renders the page, with `tryOpenVault` in place of the function that VaultRouter passes. */
 function renderPage(tryOpenVault = async () => false) {
   const onVaultOpened = vi.fn();
   render(<FirstLaunchPage tryOpenVault={tryOpenVault} onVaultOpened={onVaultOpened} />);

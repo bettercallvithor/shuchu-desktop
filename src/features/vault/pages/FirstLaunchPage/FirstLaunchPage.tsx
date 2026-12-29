@@ -1,12 +1,12 @@
 import { FolderInput, FolderPlus, Info } from "lucide-react";
-import emptySlot from "@/assets/launch/empty-slot.svg";
-import seal from "@/assets/launch/seal.png";
-import BrandLogo from "@/features/launch/components/BrandLogo/BrandLogo";
-import Circle from "@/features/launch/components/Circle/Circle";
-import Footer from "@/features/launch/components/Footer/Footer";
+import emptySlot from "@/assets/vault/empty-slot.svg";
+import seal from "@/assets/vault/seal.png";
+import BrandLogo from "@/features/vault/components/BrandLogo/BrandLogo";
+import Circle from "@/features/vault/components/Circle/Circle";
+import Footer from "@/features/vault/components/Footer/Footer";
 import Card from "@/shared/components/Card/Card";
-import styles from "@/features/launch/FirstLaunchPage.module.scss";
-import { useOpenVault } from "@/features/launch/hooks/useOpenVault";
+import styles from "@/features/vault/pages/FirstLaunchPage/FirstLaunchPage.module.scss";
+import { useOpenVault } from "@/features/vault/hooks/useOpenVault";
 
 type Props = {
   /**

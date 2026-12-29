@@ -29,13 +29,17 @@ Each feature has its own folder on each side. The one in React is the UI, and th
 
 ```
 src/features/<feature>/             # the UI layer
-├── <Page>.tsx                      # the feature's main component
-├── <Page>.module.scss
-├── <Page>.test.tsx
+├── <MainComponent>.tsx             # the feature's main component
+├── <MainComponent>.test.tsx
 ├── commands/
 │   └── <command>.ts                # one file for each Rust command the feature calls
 ├── hooks/
 │   └── use<Name>.ts                # one file for each hook
+├── pages/
+│   └── <Page>/                     # one folder for each page
+│       ├── <Page>.tsx
+│       ├── <Page>.module.scss
+│       └── <Page>.test.tsx
 └── components/
     └── <Component>/                # one folder for each other component the feature uses
         ├── <Component>.tsx
@@ -45,7 +49,9 @@ src/features/<feature>/             # the UI layer
 
 ### Boundaries
 
-- Features don't import each other. A component says what it needs in its props, and `App` passes it. `bun run lint` checks the imports.
+- `App` only starts the application, by showing the main component. The main component chooses the page and gives it what it needs. It isn't a page.
+- Features don't import each other. A component says what it needs in its props, and `App` passes only what comes from another feature. `bun run lint` checks the imports.
+- Keep state, and the functions that change it, in the component that needs them. When several components need the same state, keep it in the closest component above them all, and pass it down in props.
 - Use React Context only when the same thing would pass through many components.
 - Only `callCommand`, from `src/shared/commands/callCommand.ts`, uses `invoke`. The function of each command only adds the command's name and types.
 - The IDs of a command's reasons are an enum in the file of the command's function, with the same names as in Rust. Never write them as texts where they're used.

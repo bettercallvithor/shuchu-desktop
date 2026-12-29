@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import VaultList, { type ListedVault } from "@/features/launch/components/VaultList/VaultList";
+import VaultList from "@/features/vault/components/VaultList/VaultList";
+import type { ListedVault } from "@/features/vault/commands/listVaults";
 
 const studies: ListedVault = {
   id: "1",
