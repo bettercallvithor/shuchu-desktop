@@ -14,7 +14,6 @@ This is where the user opens their vaults and manages the ones on the list. It's
 - The content stays centered when the window is larger than the design. The footer stays at the bottom of the window.
 - The footer shows the version of the app that is running.
 - Both cards of the first launch page react to the mouse in the same way.
-- **Create a new vault** does nothing, on both pages.
 - Everything the user can click also works with the keyboard, so they can search and open any vault without the mouse.
 - A vault is on the list only once.
 - Screen readers read the logo as "Shuchu" and skip the decorative images.
@@ -73,11 +72,21 @@ This is where the user opens their vaults and manages the ones on the list. It's
 - The X does nothing while a vault opens, and no vault opens while one is being removed.
 - Screen readers say what the X does and the name of its vault.
 
+## Create a new vault
+
+1. The user clicks **Create a new vault**, on either page, and the system's folder picker opens. While it is open, clicking this button again, or one that opens a vault, does nothing.
+2. The user chooses a folder, and it opens as a vault, without a question:
+   - If it isn't a vault, empty or not, Shuchu first sets it up in the same way as after a **Yes** in [Open a folder](#open-a-folder).
+   - If it is already a vault, nothing in it changes.
+
+- Closing the picker, and what the user sees after the vault opens, are the same as in [Open a folder](#open-a-folder).
+- When the folder can't be opened or set up, the user gets the messages in [Errors](#errors).
+
 ## Open a folder
 
 1. The user clicks **Open an existing vault** on the first launch page, or **Open another folder…** on the "Your vaults" page, and the system's folder picker opens. Clicking again while the picker is open does nothing.
 2. The user chooses a folder. If it is already set up as a vault, it opens without a question, and nothing in it changes.
-3. If it isn't, a system message titled **Shuchu** asks "Use this folder as a vault?":
+3. If it isn't, a system message titled **Shuchu** says that the folder isn't a vault and asks whether to use it as one:
    - **Yes**: Shuchu sets the folder up by adding a small file, `vault.json`, that marks it as a vault. The user's other files stay the same.
    - **No**: nothing in the folder changes, and the user stays on the same page. Closing the message does the same.
 4. The vault opens on a temporary page that says "Coming soon".
@@ -97,7 +106,7 @@ This is where the user opens their vaults and manages the ones on the list. It's
   - "It can't be found. If it's on an external or network drive, check that the drive is connected."
   - "Its path has characters that Shuchu can't save. Rename the folder and try again.", when the folder's path isn't valid text. Shuchu doesn't ask whether to use the folder, and nothing in it changes.
   - "The vault is damaged.", when the content of the file that marks the folder as a vault isn't valid. Shuchu doesn't ask whether to use the folder, and nothing in it changes.
-  - "This folder can't be used as a vault.", when Shuchu can't set the folder up after a **Yes**, such as a read-only one. The user stays on the same page.
+  - "This folder can't be used as a vault.", when Shuchu can't set the folder up, such as a read-only one. The user stays on the same page.
   - The system's own text, for anything else.
 - **A vault on the list can't be opened:** the message gives the reason in the same way, with two buttons. It also has them when the user chose the vault's folder in the folder picker, but not when the folder can't be set up.
   - **Remove from list**: the vault leaves the list without another question, and nothing in its folder changes. If it was the only one, Shuchu shows the first launch page.

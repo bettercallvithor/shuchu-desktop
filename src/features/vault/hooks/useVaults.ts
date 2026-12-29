@@ -7,6 +7,7 @@ import { setUpVault } from "@/features/vault/commands/setUpVault";
 import { CantCallReasonId, type Reason } from "@/shared/answer";
 import { showErrorDialog } from "@/shared/commands/showErrorDialog";
 import { showYesNoDialog } from "@/shared/commands/showYesNoDialog";
+import { useActionLock } from "@/shared/hooks/useActionLock";
 
 const cantOpenTitle = "This folder can't be opened";
 const cantRemoveTitle = "This vault can't be removed from the list";
@@ -16,13 +17,20 @@ const cantRemoveTitle = "This vault can't be removed from the list";
  *
  * - `vaults`: the vaults on the list. It has no value until Rust answers, so the wrong start page
  *   never flashes.
- * - `tryOpenVault`: opens the vault with this path, or a folder that the user chooses when there is
- *   no path. It answers whether a vault was opened, after the user closes any dialog.
- * - `tryRemoveVault`: asks whether to remove this vault from the list, and removes it after a yes.
- *   It answers whether the vault was removed, after the user closes any dialog.
+ * - `vaultOpened`: whether a vault was opened.
+ * - `openVault`: opens the vault with this `path`, or a folder that the user chooses when there is
+ *   no path.
+ * - `createVault`: opens a folder that the user chooses, and sets it up first, without asking, when
+ *   it isn't a vault.
+ * - `removeVault`: asks whether to remove this `vault` from the list, and removes it after a yes.
+ *   It answers whether the vault was removed, or `undefined` when the call was ignored.
+ *
+ * The last three share one lock, so calls made while one of them is still running are ignored.
  */
 export function useVaults() {
   const [vaults, setVaults] = useState<ListedVault[]>();
+  const [vaultOpened, setVaultOpened] = useState(false);
+  const runLocked = useActionLock();
 
   async function loadVaults() {
     const answer = await listVaults();
@@ -35,20 +43,33 @@ export function useVaults() {
     await showErrorDialog("Your list of vaults can't be read", answer.reason);
   }
 
-  async function tryOpenVault(listedPath?: string) {
+  async function openListedOrChosen(listedPath?: string) {
     const path = listedPath ?? (await chooseFolder());
-    if (path === null) return false;
+    if (path === null) return;
 
+    await openFolder(path, offerToSetUp);
+  }
+
+  async function createInChosen() {
+    const path = await chooseFolder();
+    if (path === null) return;
+
+    await openFolder(path, setUp);
+  }
+
+  async function openFolder(path: string, trySetUp: (path: string) => Promise<boolean>) {
     let answer = await openVault(path);
     if (answer.reason?.id === CantOpenVaultId.NotAVault) {
-      const wasSetUp = await offerToSetUp(path);
-      if (!wasSetUp) return false;
+      const wasSetUp = await trySetUp(path);
+      if (!wasSetUp) return;
       answer = await openVault(path);
     }
-    if (answer.ok) return true;
+    if (answer.ok) {
+      setVaultOpened(true);
+      return;
+    }
 
     await showCantOpen(path, answer.reason);
-    return false;
   }
 
   /** Gives the path of the folder that the user chooses, or `null` when there is none to open. */
@@ -65,7 +86,7 @@ export function useVaults() {
    * whether the folder was set up.
    */
   async function offerToSetUp(path: string) {
-    const question = await showYesNoDialog("Shuchu", "Use this folder as a vault?");
+    const question = await showYesNoDialog("Shuchu", "This folder isn't a vault. Use it as one?");
     if (!question.ok) {
       await showErrorDialog(cantOpenTitle, question.reason);
       return false;
@@ -74,6 +95,11 @@ export function useVaults() {
     const wantsToSetUp = question.value;
     if (!wantsToSetUp) return false;
 
+    return setUp(path);
+  }
+
+  /** Sets the folder up as a vault, and says why when it can't be. It answers whether it was. */
+  async function setUp(path: string) {
     const answer = await setUpVault(path);
     if (answer.ok) return true;
 
@@ -94,10 +120,10 @@ export function useVaults() {
 
     const choice = await showErrorDialog(cantOpenTitle, reason, ["Remove from list", "Keep"]);
     const wantsToRemove = choice.ok && choice.value;
-    if (wantsToRemove) await removeVault(listedVault.id);
+    if (wantsToRemove) await removeById(listedVault.id);
   }
 
-  async function tryRemoveVault(vault: ListedVault) {
+  async function askAndRemove(vault: ListedVault) {
     const question = await showYesNoDialog(
       "Shuchu",
       `Remove "${vault.name}" from the list?\n\nNothing in its folder changes. Open the folder again to bring it back.`,
@@ -110,11 +136,11 @@ export function useVaults() {
     const wantsToRemove = question.value;
     if (!wantsToRemove) return false;
 
-    return removeVault(vault.id);
+    return removeById(vault.id);
   }
 
   /** Removes the vault without asking, and answers whether it was removed. */
-  async function removeVault(id: string) {
+  async function removeById(id: string) {
     const answer = await removeFromList(id);
     if (answer.ok) {
       await loadVaults();
@@ -129,5 +155,11 @@ export function useVaults() {
     loadVaults();
   }, []);
 
-  return { vaults, tryOpenVault, tryRemoveVault };
+  return {
+    vaults,
+    vaultOpened,
+    openVault: (path?: string) => runLocked(() => openListedOrChosen(path)),
+    createVault: () => runLocked(createInChosen),
+    removeVault: (vault: ListedVault) => runLocked(() => askAndRemove(vault)),
+  };
 }

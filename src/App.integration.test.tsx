@@ -52,12 +52,18 @@ function refuse(): never {
 function fakeRust() {
   const rust = {
     listVaults: vi.fn((): Answer<ListedVault[], CantListVaults> => success([studies])),
-    pickFolder: vi.fn((): Answer<string | null, CantPickFolder> => success("/home/ana/Music")),
+    pickFolder: vi.fn(
+      (): Answer<string | null, CantPickFolder> | Promise<Answer<string | null, CantPickFolder>> =>
+        success("/home/ana/Music"),
+    ),
     openVault: vi.fn((_args?: InvokeArgs): Answer<null, CantOpenVaultId> => success(null)),
     setUpVault: vi.fn((_args?: InvokeArgs): Answer<null, CantSetUpVault> => success(null)),
     removeFromList: vi.fn((_args?: InvokeArgs): Answer<null, CantRemoveFromList> => success(null)),
     showErrorDialog: vi.fn((_args?: InvokeArgs): Answer<boolean, never> => success(false)),
-    showYesNoDialog: vi.fn((_args?: InvokeArgs): Answer<boolean, never> => success(false)),
+    showYesNoDialog: vi.fn(
+      (_args?: InvokeArgs): Answer<boolean, never> | Promise<Answer<boolean, never>> =>
+        success(false),
+    ),
   };
   mockIPC((command, args) => {
     if (command === "list_vaults") return rust.listVaults();
@@ -89,7 +95,7 @@ test("sets up a folder from the picker only after a yes, and stays on the page u
   expect(rust.openVault).toHaveBeenCalledExactlyOnceWith({ path: "/home/ana/Music" });
   expect(rust.showYesNoDialog).toHaveBeenCalledExactlyOnceWith({
     title: "Shuchu",
-    text: "Use this folder as a vault?",
+    text: "This folder isn't a vault. Use it as one?",
   });
   expect(rust.setUpVault).not.toHaveBeenCalled();
   expect(card).toBeVisible();
@@ -104,6 +110,104 @@ test("sets up a folder from the picker only after a yes, and stays on the page u
   expect(card).not.toBeInTheDocument();
   expect(rust.showErrorDialog).not.toHaveBeenCalled();
   expect(rust.listVaults).toHaveBeenCalledOnce();
+});
+
+test("creates a vault without a question, but not over a damaged one", async () => {
+  const rust = fakeRust();
+  const text = "The vault is damaged.";
+  rust.listVaults.mockReturnValue(success([]));
+  rust.pickFolder.mockReturnValueOnce(success(null));
+  rust.openVault
+    .mockReturnValueOnce(failure(CantOpenVaultId.Damaged, text))
+    .mockReturnValueOnce(notAVault);
+  render(<App />);
+  const card = await screen.findByRole("button", { name: /^Create a new vault/ });
+
+  await userEvent.click(card); // Closes the picker.
+  expect(rust.pickFolder).toHaveBeenCalledOnce();
+  expect(rust.openVault).not.toHaveBeenCalled();
+  expect(rust.setUpVault).not.toHaveBeenCalled();
+  expect(rust.showErrorDialog).not.toHaveBeenCalled();
+  expect(card).toBeVisible();
+
+  await userEvent.click(card); // Chooses a damaged vault.
+  expect(rust.showErrorDialog).toHaveBeenCalledExactlyOnceWith({
+    title: "This folder can't be opened",
+    text,
+  });
+  expect(rust.setUpVault).not.toHaveBeenCalled();
+
+  await userEvent.click(card); // Chooses a folder that isn't a vault.
+  expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(rust.setUpVault).toHaveBeenCalledExactlyOnceWith({ path: "/home/ana/Music" });
+  expect(rust.openVault).toHaveBeenCalledTimes(3);
+  expect(rust.showYesNoDialog).not.toHaveBeenCalled();
+  expect(rust.showErrorDialog).toHaveBeenCalledOnce();
+});
+
+test("creating a vault in a folder that is already one only opens it", async () => {
+  const rust = fakeRust();
+  render(<App />);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Create a new vault" }));
+
+  expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(rust.openVault).toHaveBeenCalledExactlyOnceWith({ path: "/home/ana/Music" });
+  expect(rust.setUpVault).not.toHaveBeenCalled();
+});
+
+test("ignores both cards while the folder picker is open", async () => {
+  const rust = fakeRust();
+  rust.listVaults.mockReturnValue(success([]));
+  let chooseFolder = () => {};
+  rust.pickFolder.mockReturnValueOnce(
+    new Promise((resolve) => {
+      chooseFolder = () => resolve(success("/home/ana/Music"));
+    }),
+  );
+  render(<App />);
+  const openCard = await screen.findByRole("button", { name: /^Open an existing vault/ });
+
+  await userEvent.click(openCard);
+  await userEvent.click(openCard);
+  await userEvent.click(screen.getByRole("button", { name: /^Create a new vault/ }));
+  expect(rust.pickFolder).toHaveBeenCalledOnce();
+
+  chooseFolder();
+  expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(rust.openVault).toHaveBeenCalledExactlyOnceWith({ path: "/home/ana/Music" });
+});
+
+test("does one thing at a time on \"Your vaults\"", async () => {
+  const rust = fakeRust();
+  let closePicker = () => {};
+  rust.pickFolder.mockReturnValueOnce(
+    new Promise((resolve) => {
+      closePicker = () => resolve(success(null));
+    }),
+  );
+  rust.showYesNoDialog.mockReturnValueOnce(new Promise(() => {})); // The removal never ends.
+  render(<App />);
+  const openFolderButton = await screen.findByRole("button", { name: "Open another folder…" });
+  const createButton = screen.getByRole("button", { name: "Create a new vault" });
+  const openButton = screen.getByRole("button", { name: "Open Studies" });
+  const removeButton = screen.getByRole("button", { name: "Remove Studies from the list" });
+
+  await userEvent.click(openFolderButton);
+  await userEvent.click(createButton);
+  await userEvent.click(openButton);
+  await userEvent.click(removeButton);
+  expect(rust.pickFolder).toHaveBeenCalledOnce();
+  expect(rust.showYesNoDialog).not.toHaveBeenCalled();
+
+  closePicker();
+  await userEvent.click(removeButton);
+  await userEvent.click(createButton);
+  await userEvent.click(openButton);
+  await userEvent.click(openFolderButton);
+  expect(rust.showYesNoDialog).toHaveBeenCalledOnce();
+  expect(rust.pickFolder).toHaveBeenCalledOnce();
+  expect(rust.openVault).not.toHaveBeenCalled();
 });
 
 test("opens a vault from the list", async () => {
