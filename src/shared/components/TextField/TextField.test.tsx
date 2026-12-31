@@ -4,12 +4,12 @@ import { Folder } from "lucide-react";
 import { expect, test, vi } from "vitest";
 import TextField from "@/shared/components/TextField/TextField";
 
-test("has its label as its name, and gives the new text when the user types", async () => {
+test("has its ariaLabel as its name, and gives the new text when the user types", async () => {
   const onChange = vi.fn();
   render(
     <TextField
       icon={Folder}
-      label="A label"
+      ariaLabel="A label"
       placeholder="A placeholder"
       value="Mat"
       onChange={onChange}

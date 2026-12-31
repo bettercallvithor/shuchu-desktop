@@ -6,12 +6,15 @@ use std::{
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use super::vault_list::add_to_list;
-use crate::features::vault::{
-    contexts::CurrentVaultContext,
-    domains::{CantOpenVault, Vault},
-    dtos::{CantPickFolder, CantSetUpVault},
-    repositories::{VaultListRepository, VaultRepository},
+use super::{vault_list::add_to_list, vault_path::shown_path};
+use crate::{
+    features::vault::{
+        contexts::CurrentVaultContext,
+        domains::{CantOpenVault, Vault},
+        dtos::{CantPickFolder, CantSetUpVault, OpenedVaultDto},
+        repositories::{VaultListRepository, VaultRepository},
+    },
+    shared::answer::NoReasonId,
 };
 
 /// Checks that the path of the chosen folder can be written as text and gives it, or gives nothing
@@ -40,23 +43,27 @@ pub(crate) fn folder_path_as_text(
     Ok(Some(path.into()))
 }
 
-/// Opens the vault in the folder with this path, keeps it as the opened one and puts it on the list.
-/// When the folder isn't a vault yet, nothing changes and no error is logged, because React asks the
-/// user what to do next. A problem with the list never keeps the vault from opening.
+/// Opens the vault in the folder with this path, keeps it as the opened one, puts it on the list and
+/// gives its paths. When the folder isn't a vault yet, nothing changes and no error is logged,
+/// because React asks the user what to do next. A problem with the list never keeps the vault from
+/// opening.
 ///
 /// # Arguments
 ///
 /// - `path`: the full path of the folder to open.
+/// - `home_folder`: the user's home folder, shown as `~` in the path to show. Without it, that path
+///   is whole.
 /// - `vault_repository`: reads the folder.
 /// - `vault_list_repository`: the list that gets the opened vault.
 /// - `current_vault_context`: where the opened vault's path is kept. It only changes when a vault
 ///   is opened.
-pub(crate) fn open_vault_by_folder_path_and_set_context(
+pub(crate) fn open_vault(
     path: &str,
+    home_folder: Option<&Path>,
     vault_repository: &impl VaultRepository,
     vault_list_repository: &impl VaultListRepository,
     current_vault_context: &CurrentVaultContext,
-) -> Result<(), CantOpenVault> {
+) -> Result<OpenedVaultDto, CantOpenVault> {
     let folder = Path::new(path);
     let saved_vault = vault_repository.read(folder).map_err(|error| {
         log::error!("Can't open the folder {path}: {error}");
@@ -81,6 +88,19 @@ pub(crate) fn open_vault_by_folder_path_and_set_context(
 
     current_vault_context.set(path.into());
     add_to_list(vault.id, path, vault_list_repository);
+    Ok(OpenedVaultDto {
+        path: path.into(),
+        shown_path: shown_path(folder, home_folder),
+    })
+}
+
+/// Closes the opened vault. Nothing in its folder or on the list changes, and it never fails.
+///
+/// # Arguments
+///
+/// - `current_vault_context`: where the opened vault's path is kept.
+pub(crate) fn close_vault(current_vault_context: &CurrentVaultContext) -> Result<(), NoReasonId> {
+    current_vault_context.clear();
     Ok(())
 }
 
@@ -90,7 +110,7 @@ pub(crate) fn open_vault_by_folder_path_and_set_context(
 ///
 /// - `path`: the full path of the folder, which isn't a vault yet.
 /// - `vault_repository`: sets the folder up.
-pub(crate) fn set_up_vault_by_folder_path(
+pub(crate) fn set_up_vault(
     path: &str,
     vault_repository: &impl VaultRepository,
 ) -> Result<(), CantSetUpVault> {
@@ -108,20 +128,21 @@ pub(crate) fn set_up_vault_by_folder_path(
 
 #[cfg(test)]
 mod tests {
-    use std::{cell::Cell, ffi::OsString};
+    use std::{cell::Cell, ffi::OsString, path::MAIN_SEPARATOR};
 
     use super::*;
     use crate::features::vault::repositories::{FakeVaultListRepository, FakeVaultRepository};
 
-    /// Opens the folder "studies", and gives the result and the opened vault.
-    fn call_open_vault_by_folder_path_and_set_context(
+    /// Opens the folder "studies" of the home folder "ana", and gives the result and the opened vault.
+    fn call_open_vault(
         vault_repository: &FakeVaultRepository,
         vault_list_repository: &FakeVaultListRepository,
-    ) -> (Result<(), CantOpenVault>, Option<PathBuf>) {
+    ) -> (Result<OpenedVaultDto, CantOpenVault>, Option<PathBuf>) {
         let current_vault_context = CurrentVaultContext::default();
 
-        let result = open_vault_by_folder_path_and_set_context(
-            "studies",
+        let result = open_vault(
+            "ana/studies",
+            Some(Path::new("ana")),
             vault_repository,
             vault_list_repository,
             &current_vault_context,
@@ -160,7 +181,7 @@ mod tests {
     }
 
     #[test]
-    fn open_vault_by_folder_path_and_set_context_when_the_list_cant_be_saved_opens_the_vault() {
+    fn open_vault_when_the_list_cant_be_saved_opens_the_vault() {
         let vault_repository = FakeVaultRepository {
             is_vault: true,
             ..Default::default()
@@ -169,26 +190,24 @@ mod tests {
             change_error: Some(io::ErrorKind::PermissionDenied),
             ..Default::default()
         };
+        let opened_vault = OpenedVaultDto {
+            path: "ana/studies".into(),
+            shown_path: format!("~{MAIN_SEPARATOR}studies"),
+        };
 
         assert_eq!(
-            call_open_vault_by_folder_path_and_set_context(
-                &vault_repository,
-                &vault_list_repository
-            ),
-            (Ok(()), Some("studies".into()))
+            call_open_vault(&vault_repository, &vault_list_repository),
+            (Ok(opened_vault), Some("ana/studies".into()))
         );
     }
 
     #[test]
-    fn open_vault_by_folder_path_and_set_context_when_it_isnt_a_vault_changes_nothing() {
+    fn open_vault_when_it_isnt_a_vault_changes_nothing() {
         let vault_repository = FakeVaultRepository::default();
         let vault_list_repository = FakeVaultListRepository::default();
 
         assert_eq!(
-            call_open_vault_by_folder_path_and_set_context(
-                &vault_repository,
-                &vault_list_repository
-            ),
+            call_open_vault(&vault_repository, &vault_list_repository),
             (Err(CantOpenVault::NotAVault), None)
         );
         assert!(!vault_repository.was_set_up.get());
@@ -196,7 +215,7 @@ mod tests {
     }
 
     #[test]
-    fn open_vault_by_folder_path_and_set_context_when_the_folder_cant_be_read_gives_the_reason() {
+    fn open_vault_when_the_folder_cant_be_read_gives_the_reason() {
         use CantOpenVault::{Damaged, NoPermission, NotFound, Other};
         use io::ErrorKind;
 
@@ -213,10 +232,7 @@ mod tests {
             let vault_list_repository = FakeVaultListRepository::default();
 
             assert_eq!(
-                call_open_vault_by_folder_path_and_set_context(
-                    &vault_repository,
-                    &vault_list_repository
-                ),
+                call_open_vault(&vault_repository, &vault_list_repository),
                 (Err(reason), None)
             );
             assert_eq!(vault_list_repository.change.take(), None);
@@ -224,7 +240,16 @@ mod tests {
     }
 
     #[test]
-    fn set_up_vault_by_folder_path_sets_the_folder_up_or_gives_the_reason() {
+    fn close_vault_keeps_no_vault_open() {
+        let current_vault_context = CurrentVaultContext::default();
+        current_vault_context.set("studies".into());
+
+        assert_eq!(close_vault(&current_vault_context), Ok(()));
+        assert_eq!(current_vault_context.path(), None);
+    }
+
+    #[test]
+    fn set_up_vault_sets_the_folder_up_or_gives_the_reason() {
         for (set_up_error, result) in [
             (None, Ok(())),
             (
@@ -238,10 +263,7 @@ mod tests {
             };
             let works = result.is_ok();
 
-            assert_eq!(
-                set_up_vault_by_folder_path("studies", &vault_repository),
-                result
-            );
+            assert_eq!(set_up_vault("studies", &vault_repository), result);
             assert_eq!(vault_repository.was_set_up.get(), works);
         }
     }

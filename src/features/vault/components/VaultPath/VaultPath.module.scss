@@ -1,0 +1,17 @@
+@use "@/features/vault/text";
+
+.vaultPath {
+  display: flex;
+}
+
+.beforeName {
+  @include text.cut-long-text;
+}
+
+/* Only cut when it doesn't fit by itself. */
+.name {
+  @include text.cut-long-text;
+
+  flex-shrink: 0;
+  max-width: 100%;
+}

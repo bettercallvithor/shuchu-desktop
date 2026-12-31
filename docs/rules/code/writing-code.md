@@ -72,8 +72,10 @@ These rules apply to the code of every feature. For where code goes, see [Code s
 - Nest at most two levels inside a class, so selectors stay weak and don't copy the markup. Large-window blocks don't count. `bun run lint` checks it.
 - Some styles only apply in large windows, whose size is in `src/styles/_window.scss`. Write them in `@include window.large-window { … }`, inside the class they change, not together at the end of the file.
 - When a variant or a parent changes a property that the class changes in large windows, give it its own large-window value too. Otherwise, its normal value can win over the class's large-window one.
+- Let the parent set the space between its children, and let the layout give them their width instead of calculating it.
 - When a number depends on another, calculate it from a `$name`.
 - Never use a negative margin, padding or position. Change the layout instead. `bun run lint` checks it.
+- As a good practice, prefer multiples of 0.5 for sizes, spacing and positions in px, and round the values that come from Penpot. It isn't a strict rule. A value such as `10.2px` only says where a shape ended up there, and looks like a choice that nobody made. The step is 0.5 because half a pixel is exactly one pixel of a screen at 200% scaling, and a smaller step would still allow values that look random.
 - Load shared Sass files with `@use` and `@/`.
 
 ### Icons

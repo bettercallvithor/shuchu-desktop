@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import App from "@/App";
 import { CantListVaults, type ListedVault } from "@/features/vault/commands/listVaults";
-import { CantOpenVaultId } from "@/features/vault/commands/openVault";
+import { CantOpenVaultId, type OpenedVault } from "@/features/vault/commands/openVault";
 import { CantPickFolder } from "@/features/vault/commands/pickFolder";
 import { CantRemoveFromList } from "@/features/vault/commands/removeFromList";
 import { CantSetUpVault } from "@/features/vault/commands/setUpVault";
@@ -52,12 +52,20 @@ function refuse(): never {
  */
 function fakeRust() {
   const rust = {
-    listVaults: vi.fn((): Answer<ListedVault[], CantListVaults> => success([studies])),
+    listVaults: vi.fn(
+      ():
+        | Answer<ListedVault[], CantListVaults>
+        | Promise<Answer<ListedVault[], CantListVaults>> => success([studies]),
+    ),
     pickFolder: vi.fn(
       (): Answer<string | null, CantPickFolder> | Promise<Answer<string | null, CantPickFolder>> =>
         success("/home/ana/Music"),
     ),
-    openVault: vi.fn((_args?: InvokeArgs): Answer<null, CantOpenVaultId> => success(null)),
+    openVault: vi.fn((args?: InvokeArgs): Answer<OpenedVault, CantOpenVaultId> => {
+      const { path } = args as { path: string };
+      return success({ path, shownPath: path.replace("/home/ana", "~") });
+    }),
+    closeVault: vi.fn((): Answer<null, never> => success(null)),
     setUpVault: vi.fn((_args?: InvokeArgs): Answer<null, CantSetUpVault> => success(null)),
     removeFromList: vi.fn((_args?: InvokeArgs): Answer<null, CantRemoveFromList> => success(null)),
     showErrorDialog: vi.fn((_args?: InvokeArgs): Answer<boolean, never> => success(false)),
@@ -73,6 +81,7 @@ function fakeRust() {
       if (command === "list_vaults") return rust.listVaults();
       if (command === "pick_folder") return rust.pickFolder();
       if (command === "open_vault") return rust.openVault(args);
+      if (command === "close_vault") return rust.closeVault();
       if (command === "set_up_vault") return rust.setUpVault(args);
       if (command === "remove_from_list") return rust.removeFromList(args);
       if (command === "show_error_dialog") return rust.showErrorDialog(args);
@@ -235,9 +244,67 @@ test("opens a vault from the list", async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Open Studies" }));
 
   expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(screen.getByRole("button", { name: /^~\/Studies/ })).toBeVisible();
   expect(rust.openVault).toHaveBeenCalledExactlyOnceWith({ path: studies.path });
   expect(rust.pickFolder).not.toHaveBeenCalled();
   expect(rust.showYesNoDialog).not.toHaveBeenCalled();
+});
+
+test("goes back to \"Your vaults\", with the vault just left as the last opened one", async () => {
+  const rust = fakeRust();
+  let giveNewList = () => {};
+  rust.listVaults.mockReturnValueOnce(success([studies, music])).mockReturnValueOnce(
+    new Promise((resolve) => {
+      giveNewList = () => resolve(success([music, studies]));
+    }),
+  );
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: /^Music/ }));
+
+  await userEvent.click(await screen.findByRole("button", { name: /^~\/Music/ }));
+  expect(rust.closeVault).toHaveBeenCalledOnce();
+  expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Open Studies" })).not.toBeInTheDocument();
+
+  giveNewList();
+  await userEvent.click(await screen.findByRole("button", { name: "Open Music" }));
+  expect(await screen.findByRole("button", { name: /^~\/Music/ })).toBeVisible();
+  expect(rust.openVault).toHaveBeenCalledTimes(2);
+  expect(rust.openVault).toHaveBeenLastCalledWith({ path: music.path });
+});
+
+test("goes back to the first launch page when the list can't be read", async () => {
+  const rust = fakeRust();
+  const text = "Your vaults and their files aren't affected.";
+  rust.listVaults
+    .mockReturnValueOnce(success([studies]))
+    .mockReturnValueOnce(failure(CantListVaults.CantReadList, text));
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Open Studies" }));
+
+  await userEvent.click(await screen.findByRole("button", { name: /^~\/Studies/ }));
+
+  expect(await screen.findByRole("button", { name: /^Open an existing vault/ })).toBeVisible();
+  expect(rust.showErrorDialog).toHaveBeenCalledExactlyOnceWith({
+    title: "Your list of vaults can't be read",
+    text,
+  });
+});
+
+test("stays in the vault when Tauri refuses to close it", async () => {
+  const rust = fakeRust();
+  rust.closeVault.mockImplementation(refuse);
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Open Studies" }));
+
+  await userEvent.click(await screen.findByRole("button", { name: /^~\/Studies/ }));
+
+  expect(rust.showErrorDialog).toHaveBeenCalledExactlyOnceWith({
+    title: "Something went wrong",
+    text: "Shuchu couldn't do this. Try again.",
+  });
+  expect(screen.getByText("Coming soon")).toBeVisible();
+  expect(rust.listVaults).toHaveBeenCalledOnce();
 });
 
 test("removes the last opened vault only after a yes, and puts the next one in its place", async () => {

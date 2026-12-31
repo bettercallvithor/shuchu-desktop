@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { closeVault } from "@/features/vault/commands/closeVault";
 import { listVaults, type ListedVault } from "@/features/vault/commands/listVaults";
-import { CantOpenVaultId, openVault } from "@/features/vault/commands/openVault";
+import { CantOpenVaultId, openVault, type OpenedVault } from "@/features/vault/commands/openVault";
 import { pickFolder } from "@/features/vault/commands/pickFolder";
 import { removeFromList } from "@/features/vault/commands/removeFromList";
 import { setUpVault } from "@/features/vault/commands/setUpVault";
@@ -13,23 +14,24 @@ const cantOpenTitle = "This folder can't be opened";
 const cantRemoveTitle = "This vault can't be removed from the list";
 
 /**
- * Loads the list of vaults when the app starts, and gives:
+ * Loads the list of vaults when the app starts and when the opened vault is closed, and gives:
  *
- * - `vaults`: the vaults on the list. It has no value until Rust answers, so the wrong start page
- *   never flashes.
- * - `vaultOpened`: whether a vault was opened.
+ * - `vaults`: the vaults on the list. It has no value while Rust hasn't answered with the list, so
+ *   neither the wrong start page nor an old list ever flashes.
+ * - `openedVault`: the paths of the opened vault. It has no value when no vault is open.
  * - `openVault`: opens the vault with this `path`, or a folder that the user chooses when there is
  *   no path.
  * - `createVault`: opens a folder that the user chooses, and sets it up first, without asking, when
  *   it isn't a vault.
  * - `removeVault`: asks whether to remove this `vault` from the list, and removes it after a yes.
  *   It answers whether the vault was removed, or `undefined` when the call was ignored.
+ * - `closeVault`: closes the opened vault.
  *
- * The last three share one lock, so calls made while one of them is still running are ignored.
+ * The last four share one lock, so calls made while one of them is still running are ignored.
  */
 export function useVaults() {
   const [vaults, setVaults] = useState<ListedVault[]>();
-  const [vaultOpened, setVaultOpened] = useState(false);
+  const [openedVault, setOpenedVault] = useState<OpenedVault>();
   const runLocked = useActionLock();
 
   async function loadVaults() {
@@ -65,11 +67,25 @@ export function useVaults() {
       answer = await openVault(path);
     }
     if (answer.ok) {
-      setVaultOpened(true);
+      setOpenedVault(answer.value);
       return;
     }
 
     await showCantOpen(path, answer.reason);
+  }
+
+  async function closeOpened() {
+    const answer = await closeVault();
+    if (!answer.ok) {
+      // The command has no reasons of its own, so this is always the title of an unexpected one.
+      await showErrorDialog("Something went wrong", answer.reason);
+      return;
+    }
+
+    // Both together, so the list from before the vault opened never shows.
+    setOpenedVault(undefined);
+    setVaults(undefined);
+    await loadVaults();
   }
 
   /** Gives the path of the folder that the user chooses, or `null` when there is none to open. */
@@ -157,9 +173,10 @@ export function useVaults() {
 
   return {
     vaults,
-    vaultOpened,
+    openedVault,
     openVault: (path?: string) => runLocked(() => openListedOrChosen(path)),
     createVault: () => runLocked(createInChosen),
     removeVault: (vault: ListedVault) => runLocked(() => askAndRemove(vault)),
+    closeVault: () => runLocked(closeOpened),
   };
 }

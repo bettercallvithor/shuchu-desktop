@@ -30,6 +30,8 @@ This is where the user opens their vaults and manages the ones on the list. It's
 - "Your vaults" page with one vault, small window: [1b · Launch · one vault · 960x632](https://design.penpot.app/?screen=workspace&team-id=6563c06e-a669-801f-8007-f9f0785ba60b&file-id=569269c4-3cd3-806d-8009-21a3afc294ff&page-id=569269c4-3cd3-806d-8009-21a3afc29500&board-id=40d570ce-b3d6-8059-8009-262c5db357a8)
 - "Your vaults" page, search with no matches, large window: [1b · Launch · search with no matches · 1280x832](https://design.penpot.app/?screen=workspace&team-id=6563c06e-a669-801f-8007-f9f0785ba60b&file-id=569269c4-3cd3-806d-8009-21a3afc294ff&page-id=569269c4-3cd3-806d-8009-21a3afc29500&board-id=679bce7c-613e-80a8-8009-260669c116fd)
 - "Your vaults" page, search with no matches, small window: [1b · Launch · search with no matches · 960x632](https://design.penpot.app/?screen=workspace&team-id=6563c06e-a669-801f-8007-f9f0785ba60b&file-id=569269c4-3cd3-806d-8009-21a3afc294ff&page-id=569269c4-3cd3-806d-8009-21a3afc29500&board-id=679bce7c-613e-80a8-8009-26066ac40971)
+- Opened vault, sidebar, large window: [2 · No courses yet · 1280x832](https://design.penpot.app/?screen=workspace&team-id=6563c06e-a669-801f-8007-f9f0785ba60b&file-id=569269c4-3cd3-806d-8009-21a3afc294ff&page-id=569269c4-3cd3-806d-8009-21a3afc29500&board-id=f6f3fe2a-e8d4-80e7-8009-21dc8e5433a0)
+- Opened vault, sidebar, small window: [2 · No courses yet · 960x632](https://design.penpot.app/?screen=workspace&team-id=6563c06e-a669-801f-8007-f9f0785ba60b&file-id=569269c4-3cd3-806d-8009-21a3afc294ff&page-id=569269c4-3cd3-806d-8009-21a3afc29500&board-id=74cbde9c-fdd9-8074-8009-2379a72ec6ba)
 
 ## First launch page
 
@@ -89,9 +91,28 @@ This is where the user opens their vaults and manages the ones on the list. It's
 3. If it isn't, a system message titled **Shuchu** says that the folder isn't a vault and asks whether to use it as one:
    - **Yes**: Shuchu sets the folder up by adding a small file, `vault.json`, that marks it as a vault. The user's other files stay the same.
    - **No**: nothing in the folder changes, and the user stays on the same page. Closing the message does the same.
-4. The vault opens on a temporary page that says "Coming soon".
+4. The vault opens, as in [Opened vault](#opened-vault).
 
 - If the user closes the picker without choosing a folder, they stay on the same page, with no message.
+
+## Opened vault
+
+An opened vault has a sidebar, which says which vault it is and that it has no courses yet. Next to it, the main area says "Coming soon".
+
+- The sidebar shows the vault's path in the same way as the ["Your vaults" page](#your-vaults-page), with `~` for the home folder.
+- When the path doesn't fit, the part before the vault's name is cut, with "…" in place of what is missing, so the name still shows. Only a name that doesn't fit by itself is cut, at its end.
+- Screen readers say the whole path, even when it's cut, and then the action, as in "~/Studies, go back to your vaults".
+- **Calendar** isn't available yet, so it's only a text with a **SOON** badge. The keyboard skips it, and screen readers read it.
+- The **+** next to **Courses**, which screen readers call "Create a course", and **Import course** do nothing yet.
+- The sidebar looks the same in every window size, and **Import course** stays at the bottom of the window.
+
+## Go back to "Your vaults"
+
+1. In an opened vault, the user clicks the vault's path in the sidebar, or presses it with the keyboard.
+2. The vault closes, and Shuchu shows the page it would start on, with the list as it is saved now. On the ["Your vaults" page](#your-vaults-page), the vault that the user just left is the last opened one.
+3. The user can open a vault again, the same one or another.
+
+- When the vault can't be closed, the user stays in it and gets the message in [Errors](#errors) for something unexpected.
 
 ## The list of vaults
 
@@ -111,7 +132,7 @@ This is where the user opens their vaults and manages the ones on the list. It's
 - **A vault on the list can't be opened:** the message gives the reason in the same way, with two buttons. It also has them when the user chose the vault's folder in the folder picker, but not when the folder can't be set up.
   - **Remove from list**: the vault leaves the list without another question, and nothing in its folder changes. If it was the only one, Shuchu shows the first launch page.
   - **Keep**: the vault stays on the list. Closing the message does the same.
-- **The list of vaults can't be read:** Shuchu shows the first launch page and, on top of it, a system message titled **Your list of vaults can't be read**. It says "Your vaults and their files aren't affected. Open a vault from its folder to put it on the list again." Opening a vault puts it on the list again.
+- **The list of vaults can't be read**, when Shuchu starts or when the user goes back from a vault: Shuchu shows the first launch page and, on top of it, a system message titled **Your list of vaults can't be read**. It says "Your vaults and their files aren't affected. Open a vault from its folder to put it on the list again." Opening a vault puts it on the list again.
 - **A vault can't be removed from the list:** a system message titled **This vault can't be removed from the list** says "Nothing in its folder changed. Try again." The vault stays on the list.
-- **The list of vaults can't be saved when a vault opens:** there is no message, and the vault still opens.
+- **The list of vaults can't be saved when a vault opens:** there is no message, and the vault still opens. When the user goes back, the page shows the list as it was saved before, so a vault that was new to it isn't there. If the list is empty, the first launch page shows.
 - **Something unexpected stops what the user asked for:** a system message titled **Something went wrong** says "Shuchu couldn't do this. Try again."

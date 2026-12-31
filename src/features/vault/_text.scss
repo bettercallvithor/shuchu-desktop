@@ -1,0 +1,8 @@
+/* Cuts a text that doesn't fit, with "…" at its end. It's cut only sideways, so the
+   bottom of letters such as "g" still shows. */
+@mixin cut-long-text {
+  min-width: 0;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

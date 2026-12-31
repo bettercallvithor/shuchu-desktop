@@ -5,6 +5,7 @@ import styles from "@/features/vault/components/VaultList/VaultList.module.scss"
 import { formatLastOpened } from "@/features/vault/formatLastOpened";
 import type { ListedVault } from "@/features/vault/commands/listVaults";
 import Badge from "@/shared/components/Badge/Badge";
+import IconButton from "@/shared/components/IconButton/IconButton";
 import TextField from "@/shared/components/TextField/TextField";
 
 type Props = {
@@ -36,14 +37,15 @@ function VaultList({ vaults, onOpen, onRemove }: Props) {
   }
 
   const renderRemoveButton = (vault: ListedVault) => (
-    <button
-      type="button"
-      className={styles.removeButton}
-      aria-label={`Remove ${vault.name} from the list`}
-      onClick={() => removeVault(vault)}
-    >
-      <X size={14} strokeWidth={1.6} nonScalingStroke />
-    </button>
+    <div className={styles.removeButton}>
+      <IconButton
+        icon={X}
+        ariaLabel={`Remove ${vault.name} from the list`}
+        iconSize={14}
+        iconLine={1.6}
+        onClick={() => removeVault(vault)}
+      />
+    </div>
   );
 
   return (
@@ -54,7 +56,7 @@ function VaultList({ vaults, onOpen, onRemove }: Props) {
         </h2>
         <TextField
           icon={Search}
-          label="Search your vaults"
+          ariaLabel="Search your vaults"
           placeholder="Search by name or folder"
           value={search}
           onChange={setSearch}

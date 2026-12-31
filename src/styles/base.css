@@ -18,3 +18,11 @@ body {
   color: var(--color-text);
   font-family: var(--font-text);
 }
+
+button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+}

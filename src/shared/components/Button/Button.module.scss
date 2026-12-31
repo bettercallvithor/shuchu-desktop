@@ -1,3 +1,5 @@
+$border-width: 1px;
+
 .button {
   --button-hover: #fbf8f1;
   --button-pressed: #eae3d5;
@@ -8,7 +10,7 @@
   align-items: center;
   gap: 10px;
   height: 48px;
-  border: 1px solid var(--color-ink);
+  border: $border-width solid var(--color-ink);
   border-radius: 6px;
   background: var(--color-page);
   box-shadow: 0 2px 0 var(--color-line);
@@ -31,4 +33,12 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 5px;
   }
+}
+
+.small {
+  justify-content: flex-start;
+  height: 40px;
+  // The icon is 13px from the edge, border included.
+  padding: 0 (13px - $border-width);
+  font-size: 14px;
 }

@@ -1,5 +1,22 @@
+@use "@/styles/window";
+
+$panel-space: 12px;
+
 .page {
+  --page-background: #e9e2d3;
+  --panel-shadow: 0 1px 2px rgb(27 26 23 / 12%), 0 18px 40px -24px rgb(27 26 23 / 45%);
+
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  height: 100vh;
+  background: var(--page-background);
+}
+
+.panel {
   display: grid;
   place-content: center;
-  min-height: 100vh;
+  margin: (window.$title-bar-height + $panel-space) $panel-space $panel-space 0;
+  border-radius: 10px;
+  background: var(--color-page);
+  box-shadow: var(--panel-shadow);
 }

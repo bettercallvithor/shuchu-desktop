@@ -1,5 +1,7 @@
 $outlined-height: 27px;
 $filled-height: 19px;
+$small-height: 18px;
+$outlined-border: 1px;
 
 .filled {
   --badge-background: #ddd5c4;
@@ -18,7 +20,7 @@ $filled-height: 19px;
 .outlined {
   height: $outlined-height;
   padding: 5px 11px;
-  border: 1px solid var(--color-ink);
+  border: $outlined-border solid var(--color-ink);
   border-radius: $outlined-height * 0.5;
   font-size: 12px;
   letter-spacing: 2px;
@@ -31,4 +33,16 @@ $filled-height: 19px;
   background: var(--badge-background);
   font-size: 10.5px;
   letter-spacing: 1.5px;
+}
+
+.small {
+  &.outlined {
+    height: $small-height;
+    // The text is 8px from the edge, border included.
+    padding: 0 (8px - $outlined-border);
+    border-radius: $small-height * 0.5;
+    font-size: 9.5px;
+    letter-spacing: 1.5px;
+    line-height: $small-height - $outlined-border * 2;
+  }
 }

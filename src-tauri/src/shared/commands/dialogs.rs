@@ -1,12 +1,7 @@
-use serde::Serialize;
 use tauri::WebviewWindow;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
-use crate::shared::answer::{Answer, Reason};
-
-/// The ID of the reasons of a command that never fails. It has no values, so there can't be one.
-#[derive(Serialize)]
-pub(crate) enum NoReasonId {}
+use crate::shared::answer::{Answer, NoReasonId};
 
 /// Shows why something failed, and answers whether the user chose the first button.
 ///
@@ -36,7 +31,7 @@ pub(crate) async fn show_error_dialog(
         .buttons(buttons)
         .parent(&window)
         .blocking_show();
-    Ok::<_, Reason<NoReasonId>>(chose_first_button).into()
+    Ok::<_, NoReasonId>(chose_first_button).into()
 }
 
 /// Asks a yes or no question, and answers whether the user chose **Yes**.
@@ -62,5 +57,5 @@ pub(crate) async fn show_yes_no_dialog(
         ))
         .parent(&window)
         .blocking_show();
-    Ok::<_, Reason<NoReasonId>>(chose_yes).into()
+    Ok::<_, NoReasonId>(chose_yes).into()
 }
