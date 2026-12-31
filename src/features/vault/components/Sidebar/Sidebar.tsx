@@ -26,7 +26,7 @@ function Sidebar({ shownPath, onGoBack }: Props) {
         </div>
 
         <div className={styles.items}>
-          <SidebarItem icon={Calendar} label="Calendar">
+          <SidebarItem icon={Calendar} label="Calendar" muted>
             <Badge variant="filled" label="SOON" />
           </SidebarItem>
           <SidebarItem icon={BookOpen} label="Courses">

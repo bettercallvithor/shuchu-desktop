@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import logoSmall from "@/assets/vault/logo-small.svg";
 import logo from "@/assets/vault/logo.svg";
 import styles from "@/features/vault/components/BrandLogo/BrandLogo.module.scss";
@@ -18,7 +19,7 @@ function BrandLogo({ size }: Props) {
 
   return (
     <>
-      <div className={`${styles.brand} ${styles[size]}`}>
+      <div className={clsx(styles.brand, styles[size])}>
         <h1 className={styles.logo}>
           <img src={images[size]} alt="Shuchu" />
         </h1>

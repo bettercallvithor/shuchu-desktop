@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import clsx from "clsx";
 import styles from "@/shared/components/Button/Button.module.scss";
 
 type Props = {
@@ -18,13 +19,17 @@ type Props = {
 /** A button with an icon and a label. */
 function Button({ size = "medium", icon: Icon, label, onClick }: Props) {
   const sizes = {
-    medium: { className: "", iconSize: 18, iconLine: 1.6 },
-    small: { className: styles.small, iconSize: 17, iconLine: 1.7 },
+    medium: { iconSize: 18, iconLine: 1.6 },
+    small: { iconSize: 17, iconLine: 1.7 },
   };
-  const { className, iconSize, iconLine } = sizes[size];
+  const { iconSize, iconLine } = sizes[size];
 
   return (
-    <button type="button" className={`${styles.button} ${className}`} onClick={onClick}>
+    <button
+      type="button"
+      className={clsx(styles.button, size === "small" && styles.small)}
+      onClick={onClick}
+    >
       <Icon size={iconSize} strokeWidth={iconLine} nonScalingStroke />
       {label}
     </button>

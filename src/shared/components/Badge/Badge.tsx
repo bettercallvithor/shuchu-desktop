@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import styles from "@/shared/components/Badge/Badge.module.scss";
 
 type Props = {
@@ -17,9 +18,9 @@ type Props = {
 
 /** A small rounded label, on one line. */
 function Badge({ variant, size = "medium", label }: Props) {
-  const sizeClasses = { medium: "", small: styles.small };
+  const classNames = clsx(styles.badge, styles[variant], size === "small" && styles.small);
 
-  return <span className={`${styles.badge} ${styles[variant]} ${sizeClasses[size]}`}>{label}</span>;
+  return <span className={classNames}>{label}</span>;
 }
 
 export default Badge;

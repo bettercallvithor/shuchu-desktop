@@ -1,4 +1,5 @@
 import { ArrowRight, type LucideIcon } from "lucide-react";
+import clsx from "clsx";
 import styles from "@/shared/components/Card/Card.module.scss";
 
 type Props = {
@@ -17,7 +18,7 @@ type Props = {
 /** A card with a title, a description and icons. */
 function Card({ variant, icon: Icon, title, description, onClick }: Props) {
   return (
-    <button type="button" className={`${styles.card} ${styles[variant]}`} onClick={onClick}>
+    <button type="button" className={clsx(styles.card, styles[variant])} onClick={onClick}>
       <Icon size={26} strokeWidth={1.6} nonScalingStroke />
       <ArrowRight className={styles.arrow} size={20} strokeWidth={1.6} nonScalingStroke />
       <span className={styles.title}>{title}</span>

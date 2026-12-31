@@ -39,6 +39,7 @@ These rules apply to the code of every feature. For where code goes, see [Code s
 ### Styles
 
 - Write styles as CSS Modules in Sass, one file for each component.
+- Join class names with `clsx`, not with template strings.
 - Write a color only where a CSS variable is defined, never in a `$name`. `bun run lint` fails anywhere else, and `bun run build` runs it first.
 - In each file, define all variables, `--name` and `$name`, before the first style. `bun run lint` checks it.
 - A class whose other styles must come later in the file can still have its variables in a separate block at the top.
