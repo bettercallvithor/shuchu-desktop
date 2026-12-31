@@ -19,7 +19,7 @@ Each feature has its own folder on each side. The one in React is the UI, and th
 
 ## Boundaries
 
-- Do everything that uses the system, such as files, folders and dialogs, in Rust. React only handles the interface.
+- Do everything that uses the system, such as files, folders and dialogs, in Rust. React only handles the interface. The one exception is the title bar, which uses Tauri's own functions to move, minimize, maximize and close the window.
 - Calls go one way: UI, commands, services, repositories.
 - Check in review the boundaries that no tool checks.
 
@@ -50,6 +50,7 @@ src/features/<feature>/             # the UI layer
 ### Boundaries
 
 - `App` only starts the application, by showing the main component. The main component chooses the page and gives it what it needs. It isn't a page.
+- `App` also shows the title bar over every page. A page leaves its height free at the top, unless its design starts beside the bar, and nothing clickable goes under it.
 - Features don't import each other. A component says what it needs in its props, and `App` passes only what comes from another feature. `bun run lint` checks the imports.
 - Keep state, and the functions that change it, in the component that needs them. When several components need the same state, keep it in the closest component above them all, and pass it down in props.
 - Use React Context only when the same thing would pass through many components.

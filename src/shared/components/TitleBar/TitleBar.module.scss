@@ -1,0 +1,45 @@
+@use "@/styles/window";
+
+.titleBar {
+  --button-hover: #eae3d5;
+
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  height: window.$title-bar-height;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: window.$title-bar-height;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--button-hover);
+  }
+
+  /* Inside the button, so the edge of the window doesn't cut it. */
+  &:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+  }
+}
+
+/* Over the outer pixel of the page, so it takes no space. */
+.edge {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--color-line);
+  pointer-events: none;
+}

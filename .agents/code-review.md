@@ -62,7 +62,7 @@ Shuchu runs on Windows, macOS and Linux, but CI only runs on Linux. Read code th
 - New behavior has a test that would fail without it.
 - A test checks what the user or the caller gets, not how the code does it.
 - Before asking for a test, check that the rules don't leave it out on purpose. [Writing tests](/docs/rules/code/writing-tests.md) says what each kind of test is for.
-- Don't ask for a test of what only shows in the real window, such as the title bar or how a style looks.
+- Don't ask for a test of what only shows in the real window, such as the window's shadow or how a style looks.
 
 ## What to leave out
 

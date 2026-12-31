@@ -44,17 +44,6 @@ pub fn run() {
             vault::remove_from_list,
             vault::set_up_vault
         ])
-        .setup(|app| {
-            // The window starts hidden, so the title bar never shows in another color first.
-            let window = app
-                .get_webview_window(MAIN_WINDOW_NAME)
-                .expect("the main window should exist");
-            #[cfg(windows)]
-            shared::windows_title_bar::color_title_bar(&window)
-                .unwrap_or_else(|error| log::warn!("Couldn't color the title bar: {error}"));
-            window.show()?;
-            Ok(())
-        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

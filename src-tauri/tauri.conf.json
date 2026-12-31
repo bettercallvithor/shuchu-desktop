@@ -13,14 +13,13 @@
       {
         "title": "Shuchu",
         "width": 1280,
-        "height": 800,
+        "height": 832,
         "minWidth": 960,
-        "minHeight": 600,
+        "minHeight": 632,
         "preventOverflow": true,
-        "visible": false,
+        "decorations": false,
         "theme": "Light",
-        "backgroundColor": "#f4f0e6",
-        "titleBarStyle": "Transparent"
+        "backgroundColor": "#f4f0e6"
       }
     ],
     "security": {

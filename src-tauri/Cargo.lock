@@ -2886,7 +2886,6 @@ dependencies = [
  "tempfile",
  "time",
  "uuid",
- "windows",
 ]
 
 [[package]]
