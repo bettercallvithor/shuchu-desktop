@@ -5,13 +5,17 @@ import { useVaults } from "@/features/vault/hooks/useVaults";
 
 /**
  * Starts on "Your vaults", or on the first launch page when Shuchu knows no vault, and shows the
- * vault's page after one is opened.
+ * vault's page after one is opened. Going back from it follows the same rules as starting.
  */
 function VaultRouter() {
-  const { vaults, vaultOpened, openVault, createVault, removeVault } = useVaults();
+  const { vaults, openedVault, openVault, createVault, removeVault, closeVault } = useVaults();
 
-  if (vaultOpened) return <VaultPage />;
-  if (!vaults) return null; // Only when the app starts, until Rust answers.
+  if (openedVault) {
+    return <VaultPage shownPath={openedVault.shownPath} onGoBack={closeVault} />;
+  }
+
+  if (!vaults) return null; // Until Rust answers with the list, at the start and after going back.
+  
   if (vaults.length === 0) {
     return <FirstLaunchPage openVault={openVault} createVault={createVault} />;
   }

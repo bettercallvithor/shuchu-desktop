@@ -58,6 +58,13 @@ src/features/<feature>/             # the UI layer
 - The IDs of a command's reasons are an enum in the file of the command's function, with the same names as in Rust. Never write them as texts where they're used.
 - The code that calls a command checks `ok`, decides by the reason's ID and never by its text, and shows each failure with `showErrorDialog`, from `src/shared/commands/showErrorDialog.ts`, unless it asks the user what to do next. TypeScript can't check that a failure is shown, so review does.
 
+### Components
+
+- Give a part of a component its own component when it has its own logic, or when it's hard to test without everything around it, even if it's used only once.
+- Leave a part that is only markup where it is.
+- Use one component for parts of the same kind, such as the rows of a menu, so that adding one more needs no new styles.
+- A component doesn't know who uses it. What changes from one use to another, such as a badge at the end of a row, comes from the parent.
+
 ### Shared files
 
 - Put each shared component in its own folder, `src/shared/components/<Component>/`.

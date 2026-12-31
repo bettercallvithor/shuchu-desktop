@@ -1,7 +1,7 @@
 @use "@/styles/window";
 
 .titleBar {
-  --button-hover: #eae3d5;
+  --button-hover: #ddd5c4;
 
   position: fixed;
   top: 0;
@@ -18,9 +18,6 @@
   place-items: center;
   width: 46px;
   height: window.$title-bar-height;
-  padding: 0;
-  border: none;
-  background: none;
   color: var(--color-ink);
   cursor: pointer;
 

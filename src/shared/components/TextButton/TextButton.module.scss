@@ -1,0 +1,20 @@
+.textButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 16px;
+  color: var(--color-text-soft);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.2;
+  cursor: pointer;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.text {
+  min-width: 0;
+}

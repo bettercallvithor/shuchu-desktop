@@ -1,0 +1,20 @@
+.sidebarItem {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-auto-flow: column;
+  align-items: center;
+  column-gap: 10px;
+  height: 28px;
+  color: var(--color-ink);
+  font-size: 14px;
+
+  h2 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 700;
+  }
+}
+
+.muted {
+  color: var(--color-text-faint);
+}

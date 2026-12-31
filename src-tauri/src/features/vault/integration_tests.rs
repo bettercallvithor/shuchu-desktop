@@ -20,24 +20,23 @@ impl TestApp {
     /// - `name`: the name of the vault's folder, which tells it apart from the test's other vaults.
     pub(crate) fn create_vault(&self, name: &str) -> PathBuf {
         let folder = self.create_folder(name);
-        services::set_up_vault_by_folder_path(folder.to_str().unwrap(), &FileVaultRepository)
-            .unwrap();
-        call_open_vault_by_folder_path_and_set_context(self, &folder).unwrap();
+        services::set_up_vault(folder.to_str().unwrap(), &FileVaultRepository).unwrap();
+        call_open_vault(self, &folder).unwrap();
         folder
     }
 }
 
-/// Opens the folder as the command does.
-fn call_open_vault_by_folder_path_and_set_context(
-    app: &TestApp,
-    folder: &Path,
-) -> Result<(), CantOpenVault> {
-    services::open_vault_by_folder_path_and_set_context(
+/// Opens the folder as the command does. The paths it gives are left out, because no test here uses
+/// them.
+fn call_open_vault(app: &TestApp, folder: &Path) -> Result<(), CantOpenVault> {
+    services::open_vault(
         folder.to_str().unwrap(),
+        None,
         &FileVaultRepository,
         &vault_list_repository(app),
         &CurrentVaultContext::default(),
     )
+    .map(|_| ())
 }
 
 /// The folders of the vaults on the saved list, in order.
@@ -62,7 +61,7 @@ fn names_in(folder: &Path) -> Vec<String> {
 }
 
 #[test]
-fn open_vault_by_folder_path_and_set_context_when_the_vault_was_just_set_up_lists_it() {
+fn open_vault_when_the_vault_was_just_set_up_lists_it() {
     let app = TestApp::new();
     let studies = app.create_vault("studies");
 
@@ -71,14 +70,13 @@ fn open_vault_by_folder_path_and_set_context_when_the_vault_was_just_set_up_list
 }
 
 #[test]
-fn open_vault_by_folder_path_and_set_context_when_the_folder_was_renamed_lists_it_once_with_its_new_path()
- {
+fn open_vault_when_the_folder_was_renamed_lists_it_once_with_its_new_path() {
     let app = TestApp::new();
     let music = app.create_vault("music");
     let songs = music.with_file_name("songs");
     fs::rename(&music, &songs).unwrap();
 
-    let opened = call_open_vault_by_folder_path_and_set_context(&app, &songs);
+    let opened = call_open_vault(&app, &songs);
     assert_eq!(opened, Ok(()));
     assert_eq!(listed_folders(&app), [songs]);
 }
@@ -91,7 +89,7 @@ fn remove_from_list_when_the_vault_is_damaged_removes_it_only_from_the_list() {
     let music_file = music.join("vault.json");
     fs::write(&music_file, "damaged").unwrap();
 
-    let opened = call_open_vault_by_folder_path_and_set_context(&app, &music);
+    let opened = call_open_vault(&app, &music);
     assert_eq!(opened, Err(CantOpenVault::Damaged));
 
     let vault_list_repository = vault_list_repository(&app);

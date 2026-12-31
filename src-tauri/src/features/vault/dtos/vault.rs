@@ -1,5 +1,16 @@
 use serde::Serialize;
 
+/// What React gets for the vault that was just opened.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct OpenedVaultDto {
+    /// The full path of the vault's folder.
+    pub(in crate::features::vault) path: String,
+
+    /// The path as the user sees it, which starts with `~` inside the home folder.
+    pub(in crate::features::vault) shown_path: String,
+}
+
 /// The ID that React gets for each reason why a folder can't be opened.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]

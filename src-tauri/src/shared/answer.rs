@@ -19,6 +19,10 @@ pub(crate) struct Reason<Id> {
     pub(crate) text: String,
 }
 
+/// The ID of the reasons of a command that never fails. It has no values, so there can't be one.
+#[derive(Debug, PartialEq, Serialize)]
+pub(crate) enum NoReasonId {}
+
 impl<Value, Id, Error: Into<Reason<Id>>> From<Result<Value, Error>> for Answer<Value, Id> {
     fn from(result: Result<Value, Error>) -> Self {
         match result {
@@ -33,6 +37,12 @@ impl<Value, Id, Error: Into<Reason<Id>>> From<Result<Value, Error>> for Answer<V
                 reason: Some(error.into()),
             },
         }
+    }
+}
+
+impl From<NoReasonId> for Reason<NoReasonId> {
+    fn from(id: NoReasonId) -> Self {
+        match id {}
     }
 }
 

@@ -1,8 +1,9 @@
-use std::path::{MAIN_SEPARATOR, Path};
+use std::path::Path;
 
 use time::OffsetDateTime;
 use uuid::Uuid;
 
+use super::vault_path::shown_path;
 use crate::features::vault::{
     domains::ListedVault,
     dtos::{CantListVaults, CantRemoveFromList, ListedVaultDto},
@@ -81,23 +82,6 @@ pub(super) fn add_to_list(id: Uuid, path: &str, vault_list_repository: &impl Vau
         .unwrap_or_else(|error| log::error!("Can't add the vault {path} to the list: {error}"));
 }
 
-/// The path as the user sees it, with `~` instead of the home folder.
-fn shown_path(vault_folder: &Path, home_folder: Option<&Path>) -> String {
-    let full_path = vault_folder.display().to_string();
-    let Some(home_folder) = home_folder else {
-        return full_path;
-    };
-    let Ok(path_inside_home) = vault_folder.strip_prefix(home_folder) else {
-        return full_path;
-    };
-
-    let is_home_folder = path_inside_home.as_os_str().is_empty();
-    if is_home_folder {
-        return "~".into();
-    }
-    format!("~{MAIN_SEPARATOR}{}", path_inside_home.display())
-}
-
 #[cfg(test)]
 mod tests {
     use std::{io, path::MAIN_SEPARATOR_STR};
@@ -107,30 +91,21 @@ mod tests {
 
     #[test]
     fn list_vaults_gives_names_and_shown_paths() {
-        let root = Path::new(MAIN_SEPARATOR_STR);
-        let home = root.join("ana");
-        let another_folder = root.join("anabel");
-        let full_path = |folder: &Path| folder.to_str().unwrap().to_string();
-        let studies_in_home = format!("~{MAIN_SEPARATOR_STR}Studies");
+        let home = Path::new("ana");
+        let vault_list_repository = FakeVaultListRepository {
+            folders: vec![home.join("Studies"), MAIN_SEPARATOR_STR.into()],
+            ..Default::default()
+        };
 
-        for (folder, name, shown_path) in [
-            (home.join("Studies"), "Studies", studies_in_home),
-            (home.clone(), "ana", "~".into()),
-            (another_folder.clone(), "anabel", full_path(&another_folder)),
-            (root.into(), MAIN_SEPARATOR_STR, full_path(root)),
-        ] {
-            let vault_list_repository = FakeVaultListRepository {
-                folders: vec![folder.clone()],
-                ..Default::default()
-            };
+        let vaults = list_vaults(Some(home), &vault_list_repository).unwrap();
 
-            let vaults = list_vaults(Some(&home), &vault_list_repository).unwrap();
-            assert_eq!(vaults[0].name, name);
-            assert_eq!(vaults[0].shown_path, shown_path);
-
-            let vaults_without_home = list_vaults(None, &vault_list_repository).unwrap();
-            assert_eq!(vaults_without_home[0].shown_path, full_path(&folder));
-        }
+        assert_eq!(vaults[0].name, "Studies");
+        assert_eq!(
+            vaults[0].shown_path,
+            format!("~{MAIN_SEPARATOR_STR}Studies")
+        );
+        // The root has no name, so its path is shown instead.
+        assert_eq!(vaults[1].name, MAIN_SEPARATOR_STR);
     }
 
     #[test]

@@ -17,6 +17,10 @@
   }
 }
 
+.small {
+  gap: 10px;
+}
+
 .logo {
   margin: 0;
   line-height: 0;
@@ -35,6 +39,10 @@
         height: 140px;
       }
     }
+
+    .small & {
+      height: 42px;
+    }
   }
 }
 
@@ -51,6 +59,10 @@
     @include window.large-window {
       margin-top: 26px;
     }
+  }
+
+  .small & {
+    margin-top: 12px;
   }
 }
 

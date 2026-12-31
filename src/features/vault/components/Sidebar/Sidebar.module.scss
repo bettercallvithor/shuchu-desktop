@@ -1,0 +1,52 @@
+$bottom-border: 1px;
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  line-height: 1.2;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 24px 16px 0 22px;
+}
+
+.path {
+  margin-top: 11.5px;
+}
+
+.items {
+  display: grid;
+  row-gap: 10.5px;
+  margin-top: 25px;
+}
+
+.emptyCircle {
+  margin-top: 42px;
+}
+
+.emptyTitle {
+  margin: 17.5px 0 0;
+  color: var(--color-ink);
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.emptyText {
+  margin: 12.5px 0 0;
+  color: var(--color-text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.bottom {
+  box-sizing: border-box;
+  display: grid;
+  height: 73px;
+  // The button is 15px from the top, border included.
+  padding: (15px - $bottom-border) 16px 0;
+  border-top: $bottom-border solid var(--color-line);
+}

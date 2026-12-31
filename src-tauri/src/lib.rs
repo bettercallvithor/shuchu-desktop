@@ -38,6 +38,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             shared::commands::show_error_dialog,
             shared::commands::show_yes_no_dialog,
+            vault::close_vault,
             vault::list_vaults,
             vault::open_vault,
             vault::pick_folder,

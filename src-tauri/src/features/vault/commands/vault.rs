@@ -5,11 +5,11 @@ use crate::{
     features::vault::{
         contexts::CurrentVaultContext,
         domains::CantOpenVault,
-        dtos::{CantOpenVaultId, CantPickFolder, CantSetUpVault},
+        dtos::{CantOpenVaultId, CantPickFolder, CantSetUpVault, OpenedVaultDto},
         repositories::{FileVaultListRepository, FileVaultRepository},
         services,
     },
-    shared::answer::{Answer, Reason},
+    shared::answer::{Answer, NoReasonId, Reason},
 };
 
 impl From<CantPickFolder> for Reason<CantPickFolder> {
@@ -82,22 +82,38 @@ pub(crate) async fn pick_folder(window: WebviewWindow) -> Answer<Option<String>,
     services::folder_path_as_text(folder).into()
 }
 
-/// Opens a vault from its folder. When the folder isn't a vault yet, it gives that as the reason,
-/// and nothing changes.
+/// Opens a vault from its folder, and gives its full path and the path to show. When the folder
+/// isn't a vault yet, it gives that as the reason, and nothing changes.
 ///
 /// # Arguments
 ///
 /// - `path`: the full path of the folder to open.
-/// - `app`: the running app, which says where the list is saved and keeps the opened vault.
+/// - `app`: the running app, which says where the list is saved and which folder is the user's
+///   home, and keeps the opened vault.
 #[tauri::command]
-pub(crate) async fn open_vault(path: String, app: AppHandle) -> Answer<(), CantOpenVaultId> {
-    services::open_vault_by_folder_path_and_set_context(
+pub(crate) async fn open_vault(
+    path: String,
+    app: AppHandle,
+) -> Answer<OpenedVaultDto, CantOpenVaultId> {
+    let home_folder = app.path().home_dir().ok();
+    services::open_vault(
         &path,
+        home_folder.as_deref(),
         &FileVaultRepository,
         &FileVaultListRepository::new(&app),
         app.state::<CurrentVaultContext>().inner(),
     )
     .into()
+}
+
+/// Closes the opened vault. It never fails.
+///
+/// # Arguments
+///
+/// - `app`: the running app, which keeps the opened vault.
+#[tauri::command]
+pub(crate) async fn close_vault(app: AppHandle) -> Answer<(), NoReasonId> {
+    services::close_vault(app.state::<CurrentVaultContext>().inner()).into()
 }
 
 /// Sets a folder up as a vault. It doesn't open the vault: `open_vault` does.
@@ -107,5 +123,5 @@ pub(crate) async fn open_vault(path: String, app: AppHandle) -> Answer<(), CantO
 /// - `path`: the full path of the folder, which isn't a vault yet.
 #[tauri::command]
 pub(crate) async fn set_up_vault(path: String) -> Answer<(), CantSetUpVault> {
-    services::set_up_vault_by_folder_path(&path, &FileVaultRepository).into()
+    services::set_up_vault(&path, &FileVaultRepository).into()
 }
