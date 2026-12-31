@@ -1,11 +1,13 @@
-// `src-tauri/tauri.conf.json` has the same sizes.
+// The heights are the ones of a page, below the title bar. `src-tauri/tauri.conf.json` has these
+// sums: each height plus the bar's.
 $width: 960px;
-$height: 600px;
+$page-height: 600px;
 $large-width: 1280px;
-$large-height: 800px;
+$large-page-height: 800px;
+$title-bar-height: 32px;
 
 @mixin large-window {
-  @media (min-width: $large-width) and (min-height: $large-height) {
+  @media (min-width: $large-width) and (min-height: ($large-page-height + $title-bar-height)) {
     @content;
   }
 }

@@ -11,8 +11,8 @@ These rules apply to every frame and component in the Penpot file, "Shuchu Deskt
 
 ## Frames
 
-- Draw every page of the app at 1280x800, the default window size, and at 960x600, the smallest one.
-- Name a frame `<number> · <page> · <state> · <size>`. For example, `1b · Launch · your vaults · 1280x800`.
+- Draw every page of the app at 1280x832, the default window size, and at 960x632, the smallest one. Both sizes include the title bar.
+- Name a frame `<number> · <page> · <state> · <size>`. For example, `1b · Launch · your vaults · 1280x832`.
 - Give a state its own frame when it changes what the page shows, such as when the page is empty, is loading or has an error.
 - Show only what the GitHub issue being worked on asks for. When the issue changes, change its frames too.
 - While deciding on a design, make as many versions of a frame as needed to compare them. Before the implementation starts, keep only the chosen version, so that nobody builds the wrong one. Ask the user before deleting the others.

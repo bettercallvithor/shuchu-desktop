@@ -2,13 +2,15 @@
 @use "@/features/vault/footer";
 
 /* The footer stays at the bottom of the window, and the content is centered in
-   the space above it. */
+   the space between it and the title bar. */
 .page {
+  box-sizing: border-box;
   display: grid;
   grid-template-rows: 1fr auto;
   align-items: center;
   justify-content: safe center;
   min-height: 100vh;
+  padding-top: window.$title-bar-height;
 }
 
 /* Each side is centered on its own, so the left one never moves. */
@@ -18,14 +20,14 @@
   grid-template-columns: 1fr 504px;
   align-items: center;
   width: window.$width;
-  min-height: window.$height - footer.$height;
+  min-height: window.$page-height - footer.$height;
   padding: 8px 48px 0;
 
   @include window.large-window {
     grid-template-columns: 1fr 640px;
     width: window.$large-width;
-    min-height: window.$large-height - footer.$large-height;
-    /* The footer's height on top centers the content in the whole window. */
+    min-height: window.$large-page-height - footer.$large-height;
+    /* The footer's height on top centers the content in the whole page. */
     padding: footer.$large-height 74px 0;
   }
 }

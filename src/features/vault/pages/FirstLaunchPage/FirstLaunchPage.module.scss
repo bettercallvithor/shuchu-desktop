@@ -2,13 +2,15 @@
 @use "@/features/vault/footer";
 
 /* The footer stays at the bottom of the window, and the content is centered in
-   the space above it. */
+   the space between it and the title bar. */
 .page {
+  box-sizing: border-box;
   display: grid;
   grid-template-rows: 1fr auto;
   align-items: center;
   justify-content: safe center;
   min-height: 100vh;
+  padding-top: window.$title-bar-height;
 
   p {
     margin: 0;
@@ -21,14 +23,14 @@
   grid-template-columns: 504px 320px;
   column-gap: 40px;
   width: window.$width;
-  min-height: window.$height - footer.$height;
+  min-height: window.$page-height - footer.$height;
   padding: 40px 48px 0;
 
   @include window.large-window {
     grid-template-columns: 607px 380px;
     column-gap: 103px;
     width: window.$large-width;
-    min-height: window.$large-height - footer.$large-height;
+    min-height: window.$large-page-height - footer.$large-height;
     padding: 48.5px 110px 0 80px;
   }
 }

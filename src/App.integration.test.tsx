@@ -1,5 +1,5 @@
 import type { InvokeArgs } from "@tauri-apps/api/core";
-import { mockIPC } from "@tauri-apps/api/mocks";
+import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
@@ -48,6 +48,7 @@ function refuse(): never {
  * Answers in place of Rust, and gives the function of each command, so that a test can change its
  * answer. At first, Studies is on the list, the user chooses the folder Music in the picker, every
  * folder is a vault, every command works, and the user never chooses the first button of a dialog.
+ * The window isn't maximized.
  */
 function fakeRust() {
   const rust = {
@@ -65,16 +66,21 @@ function fakeRust() {
         success(false),
     ),
   };
-  mockIPC((command, args) => {
-    if (command === "list_vaults") return rust.listVaults();
-    if (command === "pick_folder") return rust.pickFolder();
-    if (command === "open_vault") return rust.openVault(args);
-    if (command === "set_up_vault") return rust.setUpVault(args);
-    if (command === "remove_from_list") return rust.removeFromList(args);
-    if (command === "show_error_dialog") return rust.showErrorDialog(args);
-    if (command === "show_yes_no_dialog") return rust.showYesNoDialog(args);
-    return "0.1.0";
-  });
+  mockWindows("main");
+  mockIPC(
+    (command, args) => {
+      if (command === "plugin:window|is_maximized") return false;
+      if (command === "list_vaults") return rust.listVaults();
+      if (command === "pick_folder") return rust.pickFolder();
+      if (command === "open_vault") return rust.openVault(args);
+      if (command === "set_up_vault") return rust.setUpVault(args);
+      if (command === "remove_from_list") return rust.removeFromList(args);
+      if (command === "show_error_dialog") return rust.showErrorDialog(args);
+      if (command === "show_yes_no_dialog") return rust.showYesNoDialog(args);
+      return "0.1.0";
+    },
+    { shouldMockEvents: true },
+  );
   return rust;
 }
 
@@ -208,6 +214,18 @@ test("does one thing at a time on \"Your vaults\"", async () => {
   expect(rust.showYesNoDialog).toHaveBeenCalledOnce();
   expect(rust.pickFolder).toHaveBeenCalledOnce();
   expect(rust.openVault).not.toHaveBeenCalled();
+});
+
+test("reaches the window buttons with Tab after everything on \"Your vaults\"", async () => {
+  fakeRust();
+  render(<App />);
+  const lastControl = await screen.findByRole("button", { name: "Open another folder…" });
+  lastControl.focus();
+
+  for (const name of ["Minimize", "Maximize", "Close"]) {
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name })).toHaveFocus();
+  }
 });
 
 test("opens a vault from the list", async () => {
