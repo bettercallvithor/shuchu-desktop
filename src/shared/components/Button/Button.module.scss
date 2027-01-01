@@ -8,9 +8,9 @@
 }
 
 .secondary {
-  --button-background: #1b1a17;
-  --button-border: #1b1a17;
-  --button-text: #f4f0e6;
+  --button-background: var(--color-ink);
+  --button-border: var(--color-ink);
+  --button-text: var(--color-page);
   --button-shadow: #3a3731;
   --button-hover: #3a3731;
   --button-pressed: #2b2925;
