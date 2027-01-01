@@ -7,7 +7,7 @@ import Card from "@/shared/components/Card/Card";
 function renderCard(onClick?: () => void) {
   render(
     <Card
-      variant="primary"
+      variant="secondary"
       icon={FolderPlus}
       title="A title"
       description="A description"

@@ -1,0 +1,59 @@
+@use "@/features/course/text";
+
+.coursePreview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.label {
+  @include text.spaced-text;
+  text-transform: uppercase;
+}
+
+.circle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 260px;
+  height: 260px;
+  margin: 19.5px 0 18px;
+
+  svg {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.name {
+  width: 160px;
+  max-height: 3lh;
+  padding-bottom: 1.5px;
+  overflow: clip;
+  color: var(--color-ink);
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.lessons {
+  color: var(--color-text-faint);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.text {
+  color: var(--color-text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}

@@ -1,22 +1,36 @@
-$border-width: 1px;
-
-.button {
+.primary {
+  --button-background: var(--color-page);
+  --button-border: var(--color-ink);
+  --button-text: var(--color-ink);
+  --button-shadow: var(--color-line);
   --button-hover: #fbf8f1;
   --button-pressed: #eae3d5;
+}
 
+.secondary {
+  --button-background: #1b1a17;
+  --button-border: #1b1a17;
+  --button-text: #f4f0e6;
+  --button-shadow: #3a3731;
+  --button-hover: #3a3731;
+  --button-pressed: #2b2925;
+}
+
+.button {
   box-sizing: border-box;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 10px;
-  height: 48px;
-  border: $border-width solid var(--color-ink);
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--button-border);
   border-radius: 6px;
-  background: var(--color-page);
-  box-shadow: 0 2px 0 var(--color-line);
-  color: var(--color-ink);
+  background: var(--button-background);
+  box-shadow: 0 2px 0 var(--button-shadow);
+  color: var(--button-text);
   font-family: var(--font-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
@@ -35,10 +49,12 @@ $border-width: 1px;
   }
 }
 
-.small {
+.large {
+  height: 48px;
+  padding: 0 21px;
+  font-size: 15px;
+}
+
+.left {
   justify-content: flex-start;
-  height: 40px;
-  // The icon is 13px from the edge, border included.
-  padding: 0 (13px - $border-width);
-  font-size: 14px;
 }

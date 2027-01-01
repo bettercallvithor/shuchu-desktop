@@ -1,0 +1,77 @@
+@use "@/features/course/text";
+@use "@/styles/window";
+
+.page {
+  display: grid;
+  grid-template-columns: 524px;
+  gap: 69px;
+  align-items: center;
+
+  @include window.wide-window {
+    grid-template-columns: 524px 307px;
+  }
+
+  @include window.large-window {
+    grid-template-columns: 440px 307px;
+  }
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @include window.large-window {
+    gap: 29px;
+  }
+}
+
+.preview {
+  display: none;
+
+  @include window.wide-window {
+    display: block;
+  }
+}
+
+.intro {
+  h2 {
+    margin: 0;
+    color: var(--color-ink);
+    font-family: var(--font-title);
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.1;
+
+    @include window.large-window {
+      font-size: 44px;
+    }
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+
+    @include window.large-window {
+      margin-top: 11px;
+      font-size: 17px;
+      line-height: 1.7;
+    }
+  }
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 700;
+  @include text.spaced-text;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--color-line);
+  }
+}

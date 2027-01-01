@@ -1,0 +1,9 @@
+/* The look of the label above a part of a form. */
+@mixin form-label {
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}

@@ -30,14 +30,14 @@ function FirstLaunchPage({ openVault, createVault }: Props) {
           </p>
           <div className={styles.cards}>
             <Card
-              variant="primary"
+              variant="secondary"
               icon={FolderPlus}
               title="Create a new vault"
               description="Choose an empty folder and Shuchu sets it up for you."
               onClick={createVault}
             />
             <Card
-              variant="secondary"
+              variant="primary"
               icon={FolderInput}
               title="Open an existing vault"
               description="Choose a folder you already use with Shuchu."

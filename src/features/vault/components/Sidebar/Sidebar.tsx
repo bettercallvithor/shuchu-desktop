@@ -40,7 +40,7 @@ function Sidebar({ shownPath, onGoBack }: Props) {
       </div>
 
       <div className={styles.bottom}>
-        <Button size="small" icon={Download} label="Import course" />
+        <Button align="left" icon={Download} label="Import course" />
       </div>
     </aside>
   );

@@ -1,0 +1,7 @@
+/* A small, quiet text with its letters apart. */
+@mixin spaced-text {
+  color: var(--color-text-faint);
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 3px;
+}
