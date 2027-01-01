@@ -22,11 +22,5 @@
     outline: none;
     color: var(--color-ink);
     font-size: 17px;
-
-    &:focus {
-      /* Keeps the text in place while the line gets thicker. */
-      padding-top: 1px;
-      border-bottom-width: 2px;
-    }
   }
 }
