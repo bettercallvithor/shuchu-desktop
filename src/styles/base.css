@@ -1,3 +1,27 @@
+[data-pigment="indigo"] {
+  --pigment: #2e4a7d;
+}
+
+[data-pigment="persimmon"] {
+  --pigment: #c9642e;
+}
+
+[data-pigment="matcha"] {
+  --pigment: #5e7d3e;
+}
+
+[data-pigment="yamabuki"] {
+  --pigment: #c2922a;
+}
+
+[data-pigment="wisteria"] {
+  --pigment: #7b5f9c;
+}
+
+[data-pigment="mouseGrey"] {
+  --pigment: #7d786e;
+}
+
 :root {
   --color-page: #f4f0e6;
   --color-line: #c9c1af;
@@ -5,6 +29,7 @@
   --color-text: #2b2925;
   --color-text-soft: #4a463f;
   --color-text-faint: #5e594f;
+  --color-placeholder: #7a7468;
 
   --font-text: "Zen Kaku Gothic New", sans-serif;
   --font-title: "Shippori Mincho", serif;
@@ -25,4 +50,16 @@ button {
   background: none;
   color: inherit;
   font: inherit;
+}
+
+input {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+}
+
+input::placeholder {
+  color: var(--color-placeholder);
 }

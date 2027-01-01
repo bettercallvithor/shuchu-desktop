@@ -8,7 +8,7 @@ $arrow-right: 20px;
 $large-arrow-top: 26px;
 $large-arrow-right: 21px;
 
-.primary {
+.secondary {
   --card-background: #1b1a17;
   --card-hover: #3a3731;
   --card-pressed: #2b2925;
@@ -21,7 +21,7 @@ $large-arrow-right: 21px;
     0 4px 0 -1px #3a3731;
 }
 
-.secondary {
+.primary {
   --card-background: #fbf8f1;
   --card-hover: #ffffff;
   --card-pressed: #f4f0e6;
@@ -70,7 +70,7 @@ $large-arrow-right: 21px;
   }
 }
 
-.secondary {
+.primary {
   padding: $padding - $border-width;
   border: $border-width solid var(--color-ink);
 
@@ -91,7 +91,7 @@ $large-arrow-right: 21px;
     right: $large-arrow-right;
   }
 
-  .secondary & {
+  .primary & {
     top: $arrow-top - $border-width;
     right: $arrow-right - $border-width;
 

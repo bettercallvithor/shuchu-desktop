@@ -97,7 +97,7 @@ This is where the user opens their vaults and manages the ones on the list. It's
 
 ## Opened vault
 
-An opened vault has a sidebar, which says which vault it is and that it has no courses yet. Next to it, the main area says "Coming soon".
+An opened vault has a sidebar, which says which vault it is and that it has no courses yet. Next to it, the main area shows the ["No courses yet" page](/docs/course/requirements.md#no-courses-yet-page).
 
 - The sidebar shows the vault's path in the same way as the ["Your vaults" page](#your-vaults-page), with `~` for the home folder.
 - When the path doesn't fit, the part before the vault's name is cut, with "…" in place of what is missing, so the name still shows. Only a name that doesn't fit by itself is cut, at its end.

@@ -1,0 +1,26 @@
+@use "@/styles/label";
+@use "@/styles/window";
+
+.underlinedTextField {
+  display: flex;
+  flex-direction: column;
+  gap: 8.5px;
+
+  @include window.large-window {
+    gap: 9.5px;
+  }
+
+  span {
+    @include label.form-label;
+  }
+
+  input {
+    box-sizing: border-box;
+    height: 44px;
+    padding-left: 2px;
+    border-bottom: 1px solid var(--color-ink);
+    outline: none;
+    color: var(--color-ink);
+    font-size: 17px;
+  }
+}

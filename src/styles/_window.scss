@@ -11,3 +11,9 @@ $title-bar-height: 32px;
     @content;
   }
 }
+
+@mixin wide-window {
+  @media (min-width: $large-width) {
+    @content;
+  }
+}

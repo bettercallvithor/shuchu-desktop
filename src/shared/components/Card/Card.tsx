@@ -3,7 +3,10 @@ import clsx from "clsx";
 import styles from "@/shared/components/Card/Card.module.scss";
 
 type Props = {
-  /** `primary` is for the main choice, which stands out, and `secondary` is for the others. */
+  /**
+   * `primary` is the light card, and `secondary` is the dark one, which stands out and is for the
+   * main choice.
+   */
   variant: "primary" | "secondary";
   /** Shown above the title, as a picture of what the card does. */
   icon: LucideIcon;

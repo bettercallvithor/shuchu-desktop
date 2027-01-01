@@ -40,8 +40,18 @@ function YourVaultsPage({ vaults, openVault, createVault, removeVault }: Props) 
         <div>
           <VaultList vaults={vaults} onOpen={openVault} onRemove={removeVault} />
           <div className={styles.buttons}>
-            <Button icon={FolderPlus} label="Create a new vault" onClick={createVault} />
-            <Button icon={FolderInput} label="Open another folder…" onClick={() => openVault()} />
+            <Button
+              size="large"
+              icon={FolderPlus}
+              label="Create a new vault"
+              onClick={createVault}
+            />
+            <Button
+              size="large"
+              icon={FolderInput}
+              label="Open another folder…"
+              onClick={() => openVault()}
+            />
           </div>
         </div>
       </main>

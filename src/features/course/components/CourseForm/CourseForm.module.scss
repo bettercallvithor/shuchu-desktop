@@ -1,0 +1,25 @@
+@use "@/styles/window";
+
+.courseForm {
+  --form-background: #fbf8f1;
+  --form-border: #d6cdba;
+  --form-shadow: 0 10px 24px -18px rgb(27 26 23 / 50%);
+
+  display: flex;
+  flex-direction: column;
+  gap: 22.5px;
+  padding: 23px 28px;
+  border: 1px solid var(--form-border);
+  border-radius: 6px;
+  background: var(--form-background);
+  box-shadow: var(--form-shadow);
+
+  @include window.large-window {
+    gap: 27.5px;
+    padding: 29px 28px 28px;
+  }
+
+  button {
+    align-self: flex-end;
+  }
+}

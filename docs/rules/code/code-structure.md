@@ -35,6 +35,8 @@ src/features/<feature>/             # the UI layer
 │   └── <command>.ts                # one file for each Rust command the feature calls
 ├── hooks/
 │   └── use<Name>.ts                # one file for each hook
+├── styles/
+│   └── _<name>.scss                # Sass values and mixins that only this feature shares
 ├── pages/
 │   └── <Page>/                     # one folder for each page
 │       ├── <Page>.tsx
@@ -70,7 +72,7 @@ src/features/<feature>/             # the UI layer
 - Put each shared component in its own folder, `src/shared/components/<Component>/`.
 - Put the hooks and commands that several features use in `src/shared/hooks/` and `src/shared/commands/`.
 - Put images in `src/assets/`, and shared styles in `src/styles/`.
-- Put shared Sass values and mixins in a file that starts with `_`, the Sass convention for files that only other Sass files load. When only one feature uses them, put the file in the feature's folder.
+- Put shared Sass values and mixins in a file that starts with `_`, the Sass convention for files that only other Sass files load. When only one feature uses them, put the file in the feature's `styles/` folder.
 
 ## Rust
 

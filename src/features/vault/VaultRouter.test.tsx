@@ -25,7 +25,7 @@ test("shows nothing until Rust answers with the list, and then the page", async 
     if (command === "list_vaults") return listVaults();
     return "0.2.0";
   });
-  const { container } = render(<VaultRouter />);
+  const { container } = render(<VaultRouter vaultContent="Some content" />);
 
   await vi.waitFor(() => expect(listVaults).toHaveBeenCalledOnce());
   expect(container).toBeEmptyDOMElement();

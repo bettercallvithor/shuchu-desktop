@@ -119,7 +119,7 @@ test("sets up a folder from the picker only after a yes, and stays on the page u
   await userEvent.click(card);
   expect(rust.showYesNoDialog).toHaveBeenCalledTimes(2); // Once for each click.
   expect(rust.setUpVault).toHaveBeenCalledExactlyOnceWith({ path: "/home/ana/Music" });
-  expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Start with a course" })).toBeVisible();
   expect(rust.openVault).toHaveBeenCalledTimes(3);
   expect(rust.openVault).toHaveBeenLastCalledWith({ path: "/home/ana/Music" });
   expect(card).not.toBeInTheDocument();
@@ -153,7 +153,7 @@ test("creates a vault without a question, but not over a damaged one", async () 
   expect(rust.setUpVault).not.toHaveBeenCalled();
 
   await userEvent.click(card); // Chooses a folder that isn't a vault.
-  expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Start with a course" })).toBeVisible();
   expect(rust.setUpVault).toHaveBeenCalledExactlyOnceWith({ path: "/home/ana/Music" });
   expect(rust.openVault).toHaveBeenCalledTimes(3);
   expect(rust.showYesNoDialog).not.toHaveBeenCalled();
@@ -166,7 +166,7 @@ test("creating a vault in a folder that is already one only opens it", async () 
 
   await userEvent.click(await screen.findByRole("button", { name: "Create a new vault" }));
 
-  expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Start with a course" })).toBeVisible();
   expect(rust.openVault).toHaveBeenCalledExactlyOnceWith({ path: "/home/ana/Music" });
   expect(rust.setUpVault).not.toHaveBeenCalled();
 });
@@ -189,7 +189,7 @@ test("ignores both cards while the folder picker is open", async () => {
   expect(rust.pickFolder).toHaveBeenCalledOnce();
 
   chooseFolder();
-  expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Start with a course" })).toBeVisible();
   expect(rust.openVault).toHaveBeenCalledExactlyOnceWith({ path: "/home/ana/Music" });
 });
 
@@ -243,7 +243,7 @@ test("opens a vault from the list", async () => {
 
   await userEvent.click(await screen.findByRole("button", { name: "Open Studies" }));
 
-  expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Start with a course" })).toBeVisible();
   expect(screen.getByRole("button", { name: /^~\/Studies/ })).toBeVisible();
   expect(rust.openVault).toHaveBeenCalledExactlyOnceWith({ path: studies.path });
   expect(rust.pickFolder).not.toHaveBeenCalled();
@@ -263,7 +263,7 @@ test("goes back to \"Your vaults\", with the vault just left as the last opened 
 
   await userEvent.click(await screen.findByRole("button", { name: /^~\/Music/ }));
   expect(rust.closeVault).toHaveBeenCalledOnce();
-  expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Start with a course" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Open Studies" })).not.toBeInTheDocument();
 
   giveNewList();
@@ -303,7 +303,7 @@ test("stays in the vault when Tauri refuses to close it", async () => {
     title: "Something went wrong",
     text: "Shuchu couldn't do this. Try again.",
   });
-  expect(screen.getByText("Coming soon")).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Start with a course" })).toBeVisible();
   expect(rust.listVaults).toHaveBeenCalledOnce();
 });
 
@@ -460,7 +460,7 @@ test("says why no folder came from the picker, and the next click works", async 
   });
 
   await userEvent.click(button);
-  expect(await screen.findByText("Coming soon")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Start with a course" })).toBeVisible();
 });
 
 test("says that the list can't be read, on top of the first launch page", async () => {
